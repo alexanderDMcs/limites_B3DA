@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>F1 Limit Challenge - Advanced Telemetry</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --f1-red: #e10600;
+            --f1-dark: #0b0b0f;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--f1-dark);
+            color: #fff;
+            /* Mejoras responsivas: permite scroll en pantallas muy pequeñas */
+            min-height: 100vh;
+            min-height: 100dvh;
+            overflow-x: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .f1-font { font-family: 'Orbitron', sans-serif; }
+
+        .parallax-bg {
+            position: fixed;
+            inset: -10%;
+            width: 120%;
+            height: 120%;
+            background: 
+                linear-gradient(to bottom, rgba(11, 11, 15, 0.85), rgba(11, 11, 15, 0.98)),
+                url('https://images.unsplash.com/photo-1504450758481-7338eba7524a?auto=format&fit=crop&q=80&w=2069');
+            background-size: cover;
+            background-position: center;
+            z-index: -1;
+            filter: blur(4px) brightness(0.5);
+            transition: transform 0.1s ease-out;
+        }
+
+        .glass-panel {
+            background: var(--glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .f1-red-gradient {
+            background: linear-gradient(90deg, #ff0000, #b30000);
+        }
+
+        /* LED Lights - Tamaños responsivos */
+        .led-strip .led {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #222;
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.5);
+            transition: all 0.05s ease;
+        }
+        @media (min-width: 640px) {
+            .led-strip .led { width: 14px; height: 14px; }
+        }
+
+        .led.active-green { background: #00ff00; box-shadow: 0 0 12px #00ff00; }
+        .led.active-red { background: #ff0000; box-shadow: 0 0 12px #ff0000; }
+        .led.active-blue { background: #0080ff; box-shadow: 0 0 12px #0080ff; }
+
+        /* RPM Bar Pulse */
+        @keyframes pulse-limit {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        .pulse-red { animation: pulse-limit 0.15s infinite; }
+
+        /* Car Vibration */
+        .vibrate { animation: vibrate-anim 0.05s infinite; }
+        @keyframes vibrate-anim {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            50% { transform: translate(-1px, -1px) rotate(0.1deg); }
+            100% { transform: translate(1px, -1px) rotate(-0.1deg); }
+        }
+
+        /* Buttons & Interactions */
+        .button-shadow {
+            box-shadow: 0 8px 0 0 #900, 0 15px 25px rgba(225, 6, 0, 0.4);
+            touch-action: manipulation; /* Previene doble-tap zoom en móviles */
+        }
+        .button-shadow:active {
+            box-shadow: 0 2px 0 0 #900;
+            transform: translateY(6px);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Parallax Background Layer -->
+    <div id="bg-parallax" class="parallax-bg"></div>
+
+    <!-- Main Container Responsivo -->
+    <div class="w-full max-w-lg relative z-10 mx-auto">
+        
+        <header class="flex justify-between items-end mb-4 sm:mb-6 px-2 sm:px-0">
+            <div class="flex flex-col">
+                <!-- Logotipo integrado en formato imagen -->
+                <img src="F1logo-removebg-preview.png" alt="F1 Logo" class="h-5 sm:h-7 object-contain object-left mb-1" onerror="this.style.display='none'">
+                <span class="text-[8px] sm:text-[10px] tracking-[0.3em] sm:tracking-[0.4em] uppercase opacity-60 font-bold">Telemetry Suite v4.0</span>
+            </div>
+            <div class="text-right">
+                <div class="text-[9px] sm:text-[10px] text-zinc-400 uppercase tracking-widest">Track Temp</div>
+                <div class="text-xs sm:text-sm font-bold text-yellow-500">42°C</div>
+                <a style="font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;letter-spacing:.2em;color:var(--f1-red);text-transform:uppercase; cursor:pointer;" class="title" onclick="window.location.href='Index.html'">Volver Atrás</a></li>
+ 
+            </div>
+        </header>
+
+        <main class="glass-panel p-5 sm:p-7 rounded-[1.5rem] relative" id="main-cockpit">
+            
+            <!-- Shift Lights Strip -->
+            <div class="flex justify-center gap-2 sm:gap-4 mb-6 sm:mb-8 led-strip" id="leds-container">
+                <div class="led" id="led-1"></div>
+                <div class="led" id="led-2"></div>
+                <div class="led" id="led-3"></div>
+                <div class="led" id="led-4"></div>
+                <div class="led" id="led-5"></div>
+                <div class="led" id="led-6"></div>
+                <div class="led" id="led-7"></div>
+            </div>
+
+            <!-- Dashboard Grid -->
+            <div class="grid grid-cols-3 gap-2 sm:gap-4 mb-6 sm:mb-8 items-center">
+                <!-- Speed Display -->
+                <div class="text-center">
+                    <div class="text-[8px] sm:text-[9px] uppercase text-zinc-400 tracking-widest mb-1">Speed</div>
+                    <div class="f1-font text-2xl sm:text-3xl font-black italic">
+                        <span id="speed-val">312</span><span class="text-[9px] sm:text-xs ml-1 opacity-50">km/h</span>
+                    </div>
+                </div>
+
+                <!-- Gear Indicator -->
+                <div class="flex items-center justify-center">
+                    <div class="w-14 h-16 sm:w-16 sm:h-20 bg-zinc-950/90 rounded-xl border-2 border-zinc-700 flex items-center justify-center relative shadow-inner">
+                        <span id="gear-val" class="text-5xl sm:text-6xl font-black f1-font">3</span>
+                        <div class="absolute -bottom-2 bg-red-600 px-2 py-0.5 text-[7px] sm:text-[8px] font-bold uppercase tracking-tighter rounded-sm">Gear</div>
+                    </div>
+                </div>
+
+                <!-- Diff/Time Display -->
+                <div class="text-center">
+                    <div class="text-[8px] sm:text-[9px] uppercase text-zinc-400 tracking-widest mb-1">Delta</div>
+                    <div class="f1-font text-xl sm:text-2xl font-bold text-green-500 italic">-0.421</div>
+                </div>
+            </div>
+
+            <!-- RPM Gauge Area -->
+            <div class="relative mb-6 sm:mb-8">
+                <div class="flex justify-between items-end mb-2">
+                    <div class="text-[9px] sm:text-[10px] font-bold uppercase text-zinc-400 tracking-wider">Engine RPM</div>
+                    <div class="text-right">
+                        <span id="rpm-text" class="f1-font text-3xl sm:text-4xl font-black leading-none tracking-tighter">0000</span>
+                    </div>
+                </div>
+                
+                <div class="h-3 sm:h-4 bg-zinc-900 rounded-full p-[2px] sm:p-1 border border-white/10 overflow-hidden shadow-inner">
+                    <div id="rpm-bar" class="h-full rounded-full transition-all duration-75" style="width: 0%; background: linear-gradient(90deg, #22c55e, #eab308, #ef4444);"></div>
+                </div>
+                
+                <div class="flex justify-between mt-2 px-1 text-[7px] sm:text-[8px] text-zinc-500 font-black tracking-widest">
+                    <span>1K</span><span>2K</span><span>3K</span><span>4K</span><span>5K</span>
+                    <span class="text-red-500">LIMIT: 6000</span>
+                </div>
+            </div>
+
+            <!-- Mathematical Computations -->
+            <div class="bg-black/50 rounded-xl sm:rounded-2xl p-3 sm:p-4 border border-white/5">
+                <div class="flex items-center justify-center sm:justify-start gap-2 mb-2 sm:mb-3">
+                    <div class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-blue-500 animate-ping"></div>
+                    <div class="text-[9px] sm:text-[10px] uppercase font-bold tracking-widest text-blue-400">Limit Computation x &rarr; 6000</div>
+                </div>
+                <div class="text-center py-1 sm:py-2 flex items-center justify-center">
+                    <span class="text-xs sm:text-sm opacity-60 font-serif italic">lim </span>
+                    <span class="text-[10px] sm:text-xs text-zinc-500 ml-1 mt-2">x→6000</span>
+                    <span class="f1-font text-lg sm:text-xl ml-3 text-white" id="math-formula">f(x) = ?</span>
+                </div>
+                <p id="engineer-msg" class="text-[10px] sm:text-[11px] text-zinc-400 mt-2 italic border-t border-white/10 pt-2 text-center">
+                    "Piloto, estamos en zona de DRS. Acércate al límite matemático para el cambio perfecto."
+                </p>
+            </div>
+
+            <!-- Action Button -->
+            <button id="gear-btn" class="w-full mt-6 sm:mt-8 py-5 sm:py-6 f1-red-gradient rounded-xl sm:rounded-2xl text-xl sm:text-2xl font-black italic f1-font uppercase tracking-tighter button-shadow transition-all select-none">
+                PULL PADDLE
+            </button>
+        </main>
+
+        <!-- Footer -->
+        <button id="reset-btn" class="hidden w-full mt-4 sm:mt-5 text-center text-[10px] sm:text-xs uppercase tracking-widest text-zinc-500 hover:text-white transition-colors py-2">
+            Reset Systems & Telemetry
+        </button>
+    </div>
+
+    <script>
+        const TARGET = 6000;
+        let rpm = 0;
+        let speed = 312;
+        let isRunning = false;
+        let frameId = null;
+
+        // Elements
+        const rpmBar = document.getElementById('rpm-bar');
+        const rpmText = document.getElementById('rpm-text');
+        const speedText = document.getElementById('speed-val');
+        const gearVal = document.getElementById('gear-val');
+        const gearBtn = document.getElementById('gear-btn');
+        const cockpit = document.getElementById('main-cockpit');
+        const parallax = document.getElementById('bg-parallax');
+        const mathFormula = document.getElementById('math-formula');
+        const msg = document.getElementById('engineer-msg');
+        const resetBtn = document.getElementById('reset-btn');
+
+        // Logic: Update Parallax based on mouse (Evitamos que salte en táctil)
+        window.addEventListener('mousemove', (e) => {
+            // Solo aplicar parallax en pantallas no táctiles
+            if (window.matchMedia("(pointer: fine)").matches) {
+                const x = (e.clientX / window.innerWidth - 0.5) * 20;
+                const y = (e.clientY / window.innerHeight - 0.5) * 20;
+                parallax.style.transform = `translate(${x}px, ${y}px)`;
+            }
+        });
+
+        function updateGame() {
+            if (!isRunning) return;
+
+            // Increment RPM - Exponential near limit for tension
+            let difficulty = (TARGET - rpm) / TARGET;
+            let increment = 10 + (difficulty * 120);
+            rpm += Math.max(3, increment);
+
+            // Speed fluctuation
+            speed = 312 + Math.floor(Math.random() * 5);
+            speedText.innerText = speed;
+
+            renderTelemetry();
+
+            if (rpm > 6500) {
+                endGame("ENGINE BLOWN", "¡CRÍTICO! Superaste el límite x=6000. Fricción excesiva.", "f(x) = DNF", "bg-red-950");
+                return;
+            }
+
+            frameId = requestAnimationFrame(updateGame);
+        }
+
+        function renderTelemetry() {
+            const perc = (rpm / TARGET) * 100;
+            rpmBar.style.width = Math.min(perc, 100) + '%';
+            rpmText.innerText = Math.floor(rpm).toString().padStart(4, '0');
+
+            // LED Shift Lights
+            const leds = 7;
+            for(let i=1; i<=leds; i++) {
+                const led = document.getElementById(`led-${i}`);
+                const threshold = (TARGET / leds) * i;
+                led.className = 'led';
+                if (rpm > threshold) {
+                    if (i <= 3) led.classList.add('active-green');
+                    else if (i <= 5) led.classList.add('active-red');
+                    else led.classList.add('active-blue');
+                }
+            }
+
+            // High RPM effects
+            if (rpm > 5700) {
+                cockpit.classList.add('vibrate');
+                rpmBar.classList.add('pulse-red');
+            } else {
+                cockpit.classList.remove('vibrate');
+                rpmBar.classList.remove('pulse-red');
+            }
+        }
+
+        function endGame(title, text, math, colorClass) {
+            isRunning = false;
+            cancelAnimationFrame(frameId);
+            cockpit.classList.remove('vibrate');
+            
+            gearBtn.innerText = title;
+            // Preservamos las clases base y aplicamos el color responsivo
+            gearBtn.className = `w-full mt-6 sm:mt-8 py-5 sm:py-6 ${colorClass} rounded-xl sm:rounded-2xl text-xl sm:text-2xl font-black italic f1-font uppercase tracking-tighter opacity-90 transition-all select-none`;
+            
+            msg.innerText = text;
+            mathFormula.innerText = math;
+            resetBtn.classList.remove('hidden');
+        }
+
+        // Manejador del botón principal (soporta tap en móviles y clic en PC)
+        gearBtn.addEventListener('click', (e) => {
+            e.preventDefault(); // Evita comportamientos indeseados en móviles
+            if (!isRunning && rpm === 0) {
+                isRunning = true;
+                gearBtn.innerText = "UP-SHIFT NOW!";
+                resetBtn.classList.add('hidden');
+                updateGame();
+                return;
+            }
+
+            if (isRunning) {
+                const final = Math.floor(rpm);
+                if (final < 5800) {
+                    endGame("TOO EARLY", `Cambio a ${final} RPM: El motor cayó de revoluciones. Perdimos velocidad.`, "f(x) < Óptimo", "bg-orange-600");
+                } else if (final >= 5800 && final <= 6000) {
+                    gearVal.innerText = "4";
+                    gearVal.style.color = "#00ff00";
+                    endGame("PERFECT LIMIT", `¡ÉXITO! Cambiaste a ${final} RPM. Te acercaste al límite sin cruzarlo.`, "f(x) = Perfect Shift", "bg-green-600");
+                } else {
+                    endGame("TOO LATE", `Cambio a ${final} RPM: Te pasaste del límite. Pérdida de potencia por fricción.`, "x > 6000 (Error)", "bg-red-800");
+                }
+            }
+        });
+
+        resetBtn.addEventListener('click', () => {
+            rpm = 0;
+            gearVal.innerText = "3";
+            gearVal.style.color = "white";
+            isRunning = false;
+            renderTelemetry();
+            gearBtn.className = "w-full mt-6 sm:mt-8 py-5 sm:py-6 f1-red-gradient rounded-xl sm:rounded-2xl text-xl sm:text-2xl font-black italic f1-font uppercase tracking-tighter button-shadow transition-all select-none";
+            gearBtn.innerText = "PULL PADDLE";
+            msg.innerText = '"Piloto, probemos otra vez. Recuerda: lim x→6000 f(x) es el punto de máximo torque."';
+            mathFormula.innerText = "f(x) = ?";
+            resetBtn.classList.add('hidden');
+        });
+
+    </script>
+</body>
+</html>

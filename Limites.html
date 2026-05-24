@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LOS LÍMITES — Matemáticas × Fórmula 1</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Barlow+Condensed:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #E8002D;
+    --red-dark: #9b0020;
+    --yellow: #FFD700;
+    --white: #F5F5F0;
+    --off-white: #C8C8C0;
+    --dark: #0A0A0A;
+    --dark2: #111111;
+    --dark3: #1A1A1A;
+    --dark4: #222222;
+    --gray: #444444;
+    --light-gray: #888;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--dark);
+    color: var(--white);
+    font-family: 'Barlow', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.35;
+  }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 48px;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.95), transparent);
+    backdrop-filter: blur(2px);
+  }
+
+  .topbar-logo {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: 13px;
+    letter-spacing: 0.3em;
+    color: var(--red);
+    text-transform: uppercase;
+  }
+
+  .topbar-nav {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+  }
+
+  .topbar-nav a {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--off-white);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .topbar-nav a:hover { color: var(--red); }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 0 48px 80px;
+    overflow: hidden;
+  }
+
+  .hero-track {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(135deg, rgba(232,0,45,0.08) 0%, transparent 50%),
+      linear-gradient(to bottom, transparent 40%, rgba(0,0,0,0.9) 100%),
+      var(--dark);
+  }
+
+  /* Speed lines */
+  .hero-track::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      -8deg,
+      transparent,
+      transparent 120px,
+      rgba(255,255,255,0.012) 120px,
+      rgba(255,255,255,0.012) 121px
+    );
+    animation: speedlines 1.8s linear infinite;
+  }
+
+  @keyframes speedlines {
+    from { transform: translateX(-200px); }
+    to { transform: translateX(0px); }
+  }
+
+  /* Big background number */
+  .hero-bg-num {
+    position: absolute;
+    right: -60px;
+    top: 50%;
+    transform: translateY(-60%);
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(280px, 35vw, 480px);
+    font-weight: 900;
+    color: rgba(255,255,255,0.025);
+    line-height: 1;
+    user-select: none;
+    letter-spacing: -0.05em;
+  }
+
+  /* Red stripe */
+  .hero-stripe {
+    position: absolute;
+    top: 0;
+    right: 180px;
+    width: 6px;
+    height: 100%;
+    background: var(--red);
+    animation: stripe-in 1.2s cubic-bezier(0.16,1,0.3,1) 0.3s both;
+  }
+
+  @keyframes stripe-in {
+    from { transform: scaleY(0); transform-origin: top; }
+    to { transform: scaleY(1); transform-origin: top; }
+  }
+
+  .hero-stripe::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 12px;
+    width: 2px;
+    height: 100%;
+    background: rgba(232,0,45,0.3);
+  }
+
+  .hero-eyebrow {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 20px;
+    animation: fade-up 0.8s cubic-bezier(0.16,1,0.3,1) 0.5s both;
+  }
+
+  .hero-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(52px, 9vw, 130px);
+    font-weight: 900;
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    animation: fade-up 0.8s cubic-bezier(0.16,1,0.3,1) 0.65s both;
+  }
+
+  .hero-title .accent { color: var(--red); }
+
+  .hero-title .italic {
+    font-style: italic;
+    color: var(--off-white);
+    font-weight: 400;
+    font-size: 0.6em;
+    display: block;
+    letter-spacing: 0.02em;
+  }
+
+  .hero-meta {
+    margin-top: 32px;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    animation: fade-up 0.8s cubic-bezier(0.16,1,0.3,1) 0.8s both;
+  }
+
+  .hero-meta-tag {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--light-gray);
+  }
+
+  .hero-meta-tag span { color: var(--yellow); }
+
+  .hero-divider {
+    width: 1px;
+    height: 32px;
+    background: var(--gray);
+  }
+
+  .hero-scroll {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--light-gray);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .hero-scroll:hover { color: var(--white); }
+
+  .scroll-arrow {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .scroll-arrow span {
+    display: block;
+    width: 16px;
+    height: 1px;
+    background: currentColor;
+    animation: scroll-anim 1.5s ease-in-out infinite;
+  }
+
+  .scroll-arrow span:nth-child(2) { animation-delay: 0.15s; }
+  .scroll-arrow span:nth-child(3) { animation-delay: 0.3s; }
+
+  @keyframes scroll-anim {
+    0%, 100% { opacity: 0.3; transform: translateX(0); }
+    50% { opacity: 1; transform: translateX(4px); }
+  }
+
+  /* Checkered flag strip */
+  .checker-strip {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 8px;
+    background: repeating-linear-gradient(
+      90deg,
+      #fff 0px, #fff 16px,
+      #000 16px, #000 32px
+    );
+    opacity: 0.15;
+  }
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SECTION BASE ── */
+  section {
+    position: relative;
+  }
+
+  .section-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 48px;
+  }
+
+  /* ── WHAT IS A LIMIT ── */
+  .what {
+    padding: 120px 0;
+    background: var(--dark2);
+    overflow: hidden;
+  }
+
+  .what::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--red), transparent);
+  }
+
+  .section-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 16px;
+  }
+
+  .what-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .what-text h2 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(36px, 4vw, 56px);
+    font-weight: 900;
+    line-height: 1.05;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+  }
+
+  .what-text p {
+    font-size: 16px;
+    line-height: 1.75;
+    color: var(--off-white);
+    margin-bottom: 20px;
+  }
+
+  .what-text p strong {
+    color: var(--yellow);
+    font-weight: 600;
+  }
+
+  /* Door analogy visual */
+  .door-visual {
+    position: relative;
+    background: var(--dark3);
+    border: 1px solid var(--dark4);
+    border-radius: 2px;
+    padding: 48px;
+    overflow: hidden;
+  }
+
+  .door-visual::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 100%;
+   
+  }
+
+  .approach-track {
+    position: relative;
+    height: 60px;
+    background: var(--dark4);
+    border-radius: 2px;
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+
+  .approach-fill {
+    position: absolute;
+    top: 0; left: 0;
+    height: 100%;
+    background: linear-gradient(90deg, rgba(232,0,45,0.2), rgba(232,0,45,0.8));
+    border-radius: 2px;
+    animation: approach 3s ease-in-out infinite;
+  }
+
+  @keyframes approach {
+    0% { width: 20%; }
+    70% { width: 97%; }
+    100% { width: 20%; }
+  }
+
+  .approach-label {
+    position: absolute;
+    right: 0; top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 100%;
+    background: var(--yellow);
+  }
+
+  .approach-label::after {
+    content: 'LÍMITE';
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Orbitron', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--yellow);
+    letter-spacing: 0.2em;
+    white-space: nowrap;
+  }
+
+  .approach-values {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .val-chip {
+    font-family: 'Orbitron', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 14px;
+    background: var(--dark);
+    border: 1px solid var(--gray);
+    border-radius: 2px;
+    color: var(--off-white);
+    transition: all 0.3s;
+  }
+
+  .val-chip.active { border-color: var(--red); color: var(--red); }
+  .val-chip.limit { border-color: var(--yellow); color: var(--yellow); }
+
+  .door-caption {
+    margin-top: 24px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 15px;
+    font-style: italic;
+    color: var(--light-gray);
+    line-height: 1.5;
+  }
+
+  /* ── HISTORY TIMELINE ── */
+  .history {
+    padding: 120px 0;
+    background: var(--dark);
+    overflow: hidden;
+  }
+
+  .history-header {
+    margin-bottom: 72px;
+  }
+
+  .history-header h2 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(36px, 4vw, 56px);
+    font-weight: 900;
+    text-transform: uppercase;
+  }
+
+  .timeline {
+    position: relative;
+    padding-left: 0;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 120px;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--red), var(--red-dark), transparent);
+  }
+
+  .tl-item {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 0;
+    margin-bottom: 56px;
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: opacity 0.6s, transform 0.6s;
+  }
+
+  .tl-item.visible { opacity: 1; transform: translateX(0); }
+
+  .tl-year {
+    font-family: 'Orbitron', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--red);
+    padding-top: 4px;
+    text-align: right;
+    padding-right: 32px;
+    line-height: 1.3;
+  }
+
+  .tl-content {
+    padding-left: 32px;
+    position: relative;
+  }
+
+  .tl-content::before {
+    content: '';
+    position: absolute;
+    left: -5px;
+    top: 8px;
+    width: 10px;
+    height: 10px;
+    background: var(--red);
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px rgba(232,0,45,0.2);
+  }
+
+  .tl-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+  }
+
+  .tl-desc {
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--off-white);
+  }
+
+  /* ── F1 APPLICATIONS ── */
+  .applications {
+    padding: 120px 0;
+    background: var(--dark2);
+    overflow: hidden;
+  }
+
+  .applications::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,215,0,0.4), transparent);
+  }
+
+  .apps-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: end;
+    margin-bottom: 72px;
+  }
+
+  .apps-header h2 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(36px, 4vw, 56px);
+    font-weight: 900;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+
+  .apps-header p {
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--off-white);
+  }
+
+  .apps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1px;
+    background: var(--dark4);
+    border: 1px solid var(--dark4);
+  }
+
+  .app-card {
+    background: var(--dark3);
+    padding: 36px 32px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+  }
+
+  .app-card:hover { background: var(--dark4); }
+
+  .app-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, var(--gray), transparent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s;
+  }
+
+  .app-card:hover::before { transform: scaleX(1); }
+
+  .app-icon {
+    font-size: 28px;
+    margin-bottom: 16px;
+  }
+
+  .app-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 10px;
+    color: var(--white);
+  }
+
+  .app-desc {
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--light-gray);
+  }
+
+  .app-formula {
+    margin-top: 16px;
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    color: var(--red);
+    letter-spacing: 0.1em;
+    padding: 8px 12px;
+    background: rgba(232,0,45,0.06);
+    border-left: 2px solid var(--red);
+    display: inline-block;
+  }
+
+  /* ── RPM GAUGE (Interactive) ── */
+  .gauge-section {
+    padding: 120px 0;
+    background: var(--dark);
+    overflow: hidden;
+  }
+
+  .gauge-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .gauge-text h2 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(32px, 3.5vw, 48px);
+    font-weight: 900;
+    text-transform: uppercase;
+    line-height: 1;
+    margin-bottom: 24px;
+  }
+
+  .gauge-text h2 em {
+    color: var(--red);
+    font-style: normal;
+  }
+
+  .gauge-text p {
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--off-white);
+    margin-bottom: 16px;
+  }
+
+  .rpm-formula {
+    background: var(--dark3);
+    border: 1px solid var(--dark4);
+    border-left: 3px solid var(--red);
+    padding: 20px 24px;
+    margin: 24px 0;
+    font-family: 'Orbitron', monospace;
+    font-size: 15px;
+    color: var(--white);
+    letter-spacing: 0.05em;
+  }
+
+  .rpm-formula .limit-symbol {
+    color: var(--yellow);
+  }
+
+  .rpm-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 24px;
+  }
+
+  .rpm-table th {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--light-gray);
+    text-align: left;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--dark4);
+  }
+
+  .rpm-table td {
+    font-family: 'Orbitron', monospace;
+    font-size: 13px;
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: var(--off-white);
+  }
+
+  .rpm-table tr.perfect td { color: var(--yellow); }
+  .rpm-table td.status { font-family: 'Barlow Condensed', sans-serif; font-size: 12px; letter-spacing: 0.1em; }
+  .rpm-table td.status.ok { color: #4ade80; }
+  .rpm-table td.status.bad { color: var(--red); }
+  .rpm-table td.status.warn { color: var(--off-white); }
+
+  /* Gauge widget */
+  .gauge-widget {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .gauge-svg-wrap {
+    width: 100%;
+    max-width: 400px;
+  }
+
+  .gauge-controls {
+    margin-top: 28px;
+    width: 100%;
+    max-width: 400px;
+  }
+
+  .gauge-slider {
+    width: 100%;
+    -webkit-appearance: none;
+    height: 4px;
+    background: var(--dark4);
+    border-radius: 2px;
+    outline: none;
+    margin-bottom: 16px;
+  }
+
+  .gauge-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    background: var(--red);
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 0 0 4px rgba(232,0,45,0.2);
+  }
+
+  .gauge-readout {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .rpm-display {
+    font-family: 'Orbitron', monospace;
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--white);
+    transition: color 0.3s;
+  }
+
+  .rpm-state {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 2px;
+    transition: all 0.3s;
+  }
+
+  .rpm-state.early { background: rgba(100,100,100,0.2); color: var(--light-gray); border: 1px solid var(--gray); }
+  .rpm-state.close { background: rgba(255,215,0,0.1); color: var(--yellow); border: 1px solid rgba(255,215,0,0.3); }
+  .rpm-state.perfect { background: rgba(74,222,128,0.1); color: #4ade80; border: 1px solid rgba(74,222,128,0.3); }
+  .rpm-state.late { background: rgba(232,0,45,0.15); color: var(--red); border: 1px solid rgba(232,0,45,0.3); }
+
+  /* ── MATH FOUNDATION ── */
+  .math-section {
+    padding: 120px 0;
+    background: var(--dark2);
+    overflow: hidden;
+  }
+
+  .math-section::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--red), transparent);
+  }
+
+  .math-cols {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 80px;
+  }
+
+  .math-label-col h2 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(32px, 3.5vw, 48px);
+    font-weight: 900;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+
+  .math-content p {
+    font-size: 16px;
+    line-height: 1.75;
+    color: var(--off-white);
+    margin-bottom: 20px;
+  }
+
+  .mission-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 32px;
+  }
+
+  .mission-card {
+    background: var(--dark3);
+    border: 1px solid var(--dark4);
+    padding: 20px 20px;
+    transition: border-color 0.3s;
+  }
+
+  .mission-card:hover { border-color: var(--red); }
+
+  .mission-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--white);
+    margin-bottom: 6px;
+  }
+
+  .mission-desc {
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--light-gray);
+  }
+
+  /* ── PRESENTERS ── */
+  .presenters {
+    padding: 80px 0;
+    background: var(--dark);
+    border-top: 1px solid var(--dark4);
+    overflow: hidden;
+  }
+
+  .presenters-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--light-gray);
+    margin-bottom: 32px;
+  }
+
+  .presenters-row {
+    display: flex;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+
+  .presenter {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .presenter-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--red);
+    width: 24px;
+  }
+
+  .presenter-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .presenter-role {
+    font-size: 12px;
+    color: var(--light-gray);
+    margin-top: 2px;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--dark2);
+    border-top: 1px solid var(--dark4);
+    padding: 40px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .footer-logo {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: 14px;
+    letter-spacing: 0.3em;
+    color: var(--red);
+  }
+
+  .footer-text {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    color: var(--gray);
+    letter-spacing: 0.1em;
+  }
+
+  .footer-checker {
+    width: 60px;
+    height: 20px;
+    background: repeating-linear-gradient(
+      90deg,
+      rgba(255,255,255,0.15) 0px, rgba(255,255,255,0.15) 10px,
+      transparent 10px, transparent 20px
+    );
+    border-top: 1px solid rgba(255,255,255,0.1);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+
+  /* ── UTILITIES ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s, transform 0.7s;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (max-width: 768px) {
+    .topbar { padding: 14px 20px; }
+    .topbar-nav { display: none; }
+    .hero { padding: 0 20px 60px; }
+    .section-inner { padding: 0 20px; }
+    .what-grid, .gauge-inner, .math-cols, .apps-header { grid-template-columns: 1fr; gap: 40px; }
+    .timeline::before { left: 80px; }
+    .tl-item { grid-template-columns: 80px 1fr; }
+    footer { flex-direction: column; gap: 16px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="topbar-logo"><img src="F1logo-removebg-preview.png" alt="F1 Logo" height="30px"></div>
+  <nav>
+    <ul class="topbar-nav">
+      <li><a href="https://www.instagram.com/alxxr.mrqz/">Contactanos</a></li>
+      <li><a style="font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;letter-spacing:.2em;color:var(--f1-red);text-transform:uppercase; cursor:pointer;" class="title" onclick="window.location.href='Index.html'">Volver Atrás</a></li>
+    </ul>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-track"></div>
+  <div class="hero-bg-num">∞</div>
+  <div class="hero-stripe"></div>
+  <div class="checker-strip"></div>
+
+  <div style="position:relative;z-index:2;">
+    <p class="hero-eyebrow">Feria de matematicas × Fórmula 1</p>
+    <h1 class="hero-title">
+      Los<br>
+      <span class="accent">Límites</span><br>
+      <span class="italic">en matemáticas</span>
+    </h1>
+    <div class="hero-meta">
+      <span class="hero-meta-tag">Aprendamos Limimtes con B3DA <span>·</span> Y <span>·</span> TECNOLOGIA</span>
+     
+      <a href="#what" class="hero-scroll">
+        <div class="scroll-arrow">
+          <span></span><span></span><span></span>
+        </div>
+        Explorar
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- WHAT IS A LIMIT -->
+<section class="what" id="what">
+  <div class="section-inner">
+    <div class="what-grid">
+      <div class="what-text reveal">
+        <p class="section-label">01 — Concepto</p>
+        <h2>¿Qué es<br>un límite?</h2>
+        <p>Un límite en matemáticas es una forma de ver a qué número <strong>se acerca</strong> una función cuando un valor cambia poco a poco. Aunque no siempre podamos calcular el resultado directamente, el límite nos ayuda a entender qué está pasando <strong>"cerca" de ese punto.</strong></p>
+        <p>Es como acercarse lentamente a una puerta: quizá todavía no la toques, pero puedes notar que cada paso te deja más cerca de ella.</p>
+        <p>Si una función da valores como 2.9 → 2.99 → 2.999, podemos notar que todos se acercan al número <strong>3</strong>. Entonces decimos que el <strong style="color:var(--red)">límite</strong> de esa función es 3.</p>
+      </div>
+
+      <div class="door-visual reveal" style="transition-delay:0.15s">
+        <p style="font-family:'Barlow Condensed';font-size:11px;letter-spacing:0.3em;text-transform:uppercase;color:var(--light-gray);margin-bottom:20px;">APROXIMACIÓN AL LÍMITE</p>
+        <div class="approach-track">
+          <div class="approach-fill"></div>
+          <div class="approach-label"></div>
+        </div>
+        <div class="approach-values">
+          <div class="val-chip">2.9</div>
+          <div class="val-chip active">2.99</div>
+          <div class="val-chip active">2.999</div>
+          <div class="val-chip active">2.9999</div>
+          <div class="val-chip limit">→ 3</div>
+        </div>
+        <p class="door-caption">"Los números se van acercando cada vez más a un resultado, como cada paso que nos acerca a una puerta."</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HISTORY -->
+<section class="history" id="history">
+  <div class="section-inner">
+    <div class="history-header reveal">
+      <p class="section-label">02 — Historia</p>
+      <h2>De Eudoxo<br>a Weierstrass</h2>
+    </div>
+
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-year">370 a.C.</div>
+        <div class="tl-content">
+          <div class="tl-name">Eudoxo de Cnido</div>
+          <div class="tl-desc">Creó el <strong style="color:var(--yellow)">Método de Exhaustión</strong>, el precursor más antiguo para calcular áreas "agotando" el espacio con polígonos inscritos. El primer atisbo de lo que hoy llamamos límite.</div>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-year">1660–1680</div>
+        <div class="tl-content">
+          <div class="tl-name">Newton &amp; Leibniz</div>
+          <div class="tl-desc">Inventaron el cálculo. Newton hablaba de <em>"razones primeras y últimas"</em> y Leibniz de <em>"infinitesimales"</em>, pero sus definiciones eran aún poco formales e intuitivas.</div>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-year">1850–1860</div>
+        <div class="tl-content">
+          <div class="tl-name">Karl Weierstrass</div>
+          <div class="tl-desc">Creó la definición formal <strong style="color:var(--yellow)">ε-δ (épsilon-delta)</strong> que usamos actualmente, eliminando toda ambigüedad visual o intuitiva. La versión definitiva y rigurosa del concepto.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- APPLICATIONS -->
+<section class="applications" id="applications">
+  <div class="section-inner">
+    <div class="apps-header reveal">
+      <div>
+        <p class="section-label">03 — Aplicaciones F1</p>
+        <h2>Sin límites,<br>sin Fórmula 1</h2>
+      </div>
+      <p>Cuando un piloto gira el volante apenas unos grados a más de 300 km/h, los ingenieros necesitan calcular cómo cambiará la dirección del carro en fracciones de segundo. Ahí entran los límites: estudian qué pasa cuando una variable cambia <em>poquito a poquito</em>.</p>
+    </div>
+
+    <div class="apps-grid reveal" style="transition-delay:0.1s">
+      <div class="app-card">
+        <div class="app-icon"></div>
+        <div class="app-title" style="color: var(--red)">Velocidad Instantánea</div>
+        <div class="app-desc">No solo cuánto recorrió el carro en una vuelta, sino la velocidad exacta en un instante específico: una fracción de segundo.</div>
+        <div class="app-formula">lim Δt→0 [Δx/Δt]</div>
+      </div>
+
+      <div class="app-card">
+        <div class="app-icon"></div>
+        <div class="app-title" style="color: var(--red)">Aceleración</div>
+        <div class="app-desc">Cómo aumenta o disminuye la velocidad en curvas o rectas. Cada milisegundo cuenta para maximizar el tiempo de salida de la curva.</div>
+        <div class="app-formula">lim Δt→0 [Δv/Δt]</div>
+      </div>
+
+      <div class="app-card">
+        <div class="app-icon"></div>
+        <div class="app-title" style="color: var(--red)">Aerodinámica</div>
+        <div class="app-desc">Cómo el aire pasa alrededor del carro para generar <em>downforce</em> y mantenerlo pegado al suelo a velocidades extremas.</div>
+        <div class="app-formula">dF/dv → Fuerza neta</div>
+      </div>
+
+      <div class="app-card">
+        <div class="app-icon"></div>
+        <div class="app-title" style="color: var(--red)">Desgaste de Neumáticos</div>
+        <div class="app-desc">Prediciendo cómo cambia la temperatura y el agarre segundo a segundo, para decidir la estrategia de pits.</div>
+        <div class="app-formula">lim t→pit f(temp)</div>
+      </div>
+
+      <div class="app-card">
+        <div class="app-icon"></div>
+        <div class="app-title" style="color: var(--red)">Estrategias de Carrera</div>
+        <div class="app-desc">Simulaciones matemáticas continuas para saber cuándo entrar a pits, ahorrar combustible o atacar.</div>
+        <div class="app-formula">max(f(strategy))</div>
+      </div>
+
+      <div class="app-card">
+        <div class="app-icon"></div>
+        <div class="app-title" style="color: var(--red)">Punto de Cambio de Marcha</div>
+        <div class="app-desc">El momento exacto en que el motor llega al punto óptimo para cambiar velocidad sin pérdida de potencia ni daño.</div>
+        <div class="app-formula">lim x→6000 f(x)</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GAUGE INTERACTIVE -->
+<section class="gauge-section" id="gauge">
+  <div class="section-inner">
+    <div class="gauge-inner">
+      <div class="gauge-text reveal">
+        <p class="section-label">04 — El Ejemplo</p>
+        <h2>El Cambio<br>a <em>6000</em> RPM</h2>
+        <p>Imagina que un carro necesita llegar a <strong>6000 RPM</strong> para cambiar a cuarta velocidad sin dañar el motor. Usamos un límite para describir ese momento exacto:</p>
+
+        <div class="rpm-formula">
+          <span class="limit-symbol">lim</span><sub style="font-size:10px;color:var(--off-white)"> x→6000</sub> f(x) = <span style="color:#4ade80">Cambio perfecto</span>
+        </div>
+
+        <p>Donde <strong>x</strong> son las RPM, <strong>6000</strong> es el punto ideal y <strong>f(x)</strong> representa cómo responde el carro. No importa llegar al número exacto: lo que importa es entender qué pasa cuando <em>nos acercamos mucho a él.</em></p>
+
+        <table class="rpm-table">
+          <tr>
+            <th>RPM</th>
+            <th>Estado</th>
+            <th>Acción</th>
+          </tr>
+          <tr>
+            <td>5,000</td>
+            <td class="status bad">MUY TEMPRANO</td>
+            <td style="color:var(--light-gray);font-family:'Barlow Condensed';font-size:13px;">Espera</td>
+          </tr>
+          <tr>
+            <td>5,900</td>
+            <td class="status warn">CASI LISTO</td>
+            <td style="color:var(--light-gray);font-family:'Barlow Condensed';font-size:13px;">Prepárate</td>
+          </tr>
+          <tr>
+            <td>5,990</td>
+            <td class="status warn">MEJOR AÚN</td>
+            <td style="color:var(--light-gray);font-family:'Barlow Condensed';font-size:13px;">Ya casi</td>
+          </tr>
+          <tr class="perfect">
+            <td>5,999</td>
+            <td class="status ok">PERFECTO ✓</td>
+            <td style="color:#4ade80;font-family:'Barlow Condensed';font-size:13px;">¡CAMBIA!</td>
+          </tr>
+          <tr>
+            <td>6,200</td>
+            <td class="status bad">DEMASIADO TARDE</td>
+            <td style="color:var(--red);font-family:'Barlow Condensed';font-size:13px;">Daño</td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="gauge-widget reveal" style="transition-delay:0.2s">
+        <div class="gauge-svg-wrap">
+          <svg id="gaugesvg" viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+            <!-- BG arc -->
+            <path d="M 40 230 A 160 160 0 0 1 360 230" fill="none" stroke="#222" stroke-width="24" stroke-linecap="round"/>
+
+            <!-- Color zones -->
+            <path id="arc-early" d="M 40 230 A 160 160 0 0 1 115 82" fill="none" stroke="#333" stroke-width="24" stroke-linecap="round"/>
+            <path id="arc-close" d="M 115 82 A 160 160 0 0 1 260 68" fill="none" stroke="#444" stroke-width="24" stroke-linecap="round"/>
+            <path id="arc-perfect" d="M 260 68 A 160 160 0 0 1 332 100" fill="none" stroke="#1a3a2a" stroke-width="24" stroke-linecap="round"/>
+            <path id="arc-late" d="M 332 100 A 160 160 0 0 1 360 230" fill="none" stroke="#3a1a1a" stroke-width="24" stroke-linecap="round"/>
+
+            <!-- Progress arc -->
+            <path id="gaugeprogress" fill="none" stroke="#E8002D" stroke-width="24" stroke-linecap="round" stroke-dasharray="0 503"/>
+
+            <!-- Tick marks -->
+            <g id="ticks" stroke="#333" stroke-width="1"></g>
+
+            <!-- Needle -->
+            <line id="needle" x1="200" y1="230" x2="200" y2="80" stroke="white" stroke-width="2.5" stroke-linecap="round" transform-origin="200 230"/>
+            <circle cx="200" cy="230" r="8" fill="#E8002D"/>
+            <circle cx="200" cy="230" r="4" fill="white"/>
+
+            <!-- Labels -->
+            <text x="32" y="252" fill="#666" font-family="Orbitron,monospace" font-size="10" text-anchor="middle">0</text>
+            <text x="118" y="70" fill="#666" font-family="Orbitron,monospace" font-size="10" text-anchor="middle">3K</text>
+            <text x="200" y="55" fill="#E8002D" font-family="Orbitron,monospace" font-size="10" text-anchor="middle">6K</text>
+            <text x="370" y="252" fill="#666" font-family="Orbitron,monospace" font-size="10" text-anchor="middle">9K</text>
+
+            <!-- Center display -->
+            <text id="gauge-rpm-txt" x="200" y="175" fill="white" font-family="Orbitron,monospace" font-size="28" font-weight="900" text-anchor="middle">5,000</text>
+            <text x="200" y="200" fill="#666" font-family="Barlow Condensed,sans-serif" font-size="12" font-weight="600" letter-spacing="3" text-anchor="middle">RPM</text>
+          </svg>
+        </div>
+
+        <div class="gauge-controls">
+          <input type="range" class="gauge-slider" id="rpmslider" min="0" max="9000" step="10" value="5000">
+          <div class="gauge-readout">
+            <div class="rpm-display" id="rpmdisplay">5,000 RPM</div>
+            <div class="rpm-state early" id="rpmstate">MUY TEMPRANO</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MATH & SPACE -->
+<section class="math-section" id="math">
+  <div class="section-inner">
+    <div class="math-cols">
+      <div class="math-label-col reveal">
+        <p class="section-label">05 — Más allá</p>
+        <h2>Matemáticas<br>en la<br></h2>
+         <h1 class="hero-title"><span class="accent">vida real</span></h1>
+        
+      </div>
+
+      <div class="math-content reveal" style="transition-delay:0.1s">
+        <p>Las matemáticas evolucionaron de ser una herramienta de conteo a ser el <strong style="color:var(--white)">sistema operativo de la realidad</strong>. Empezaron porque necesitábamos saber cuántas ovejas teníamos y hoy nos permiten enviar naves a Marte calculando trayectorias con una precisión milimétrica.</p>
+        <p>Aunque en el colegio nos hicieran sufrir con las fracciones, hay que reconocerles el mérito: son la única <strong style="color:var(--yellow)">verdad universal</strong> que compartimos todos los seres humanos.</p>
+
+        <div class="mission-grid">
+          <div class="mission-card">
+            <div class="mission-name" style="color: var(--yellow)" >Curiosity Rover</div>
+            <div class="mission-desc">Algoritmo <em>Sky Crane</em> para el descenso motorizado y aterrizaje de precisión en el cráter Gale.</div>
+          </div>
+          <div class="mission-card">
+            <div class="mission-name" style="color: var(--yellow)"> Cassini-Huygens</div>
+            <div class="mission-desc">Asistencias gravitatorias orbitales durante 7 años para posicionar una sonda en la luna Titán.</div>
+          </div>
+          <div class="mission-card">
+            <div class="mission-name" style="color: var(--yellow)"> Apollo 11</div>
+            <div class="mission-desc">Cálculo del "pasillo de reentrada" atmosférica para evitar el rebote o incineración de la cápsula.</div>
+          </div>
+          <div class="mission-card">
+            <div class="mission-name" style="color: var(--yellow)"> DART</div>
+            <div class="mission-desc">Impacto cinético contra el asteroide Dimorphos mediante algoritmos de navegación autónoma.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRESENTERS -->
+<section class="presenters">
+  <div class="section-inner">
+    <p class="presenters-label">Equipo presentador</p>
+    <div class="presenters-row">
+      <div class="presenter">
+        <div class="presenter-num">01</div>
+        <div>
+          <div class="presenter-name">Ariana</div>
+          <div class="presenter-role">Introducción &amp; matemáticas universales</div>
+        </div>
+      </div>
+      <div class="presenter">
+        <div class="presenter-num">02</div>
+        <div>
+          <div class="presenter-name">Lainez</div>
+          <div class="presenter-role">Concepto de límites</div>
+        </div>
+      </div>
+      <div class="presenter">
+        <div class="presenter-num">03</div>
+        <div>
+          <div class="presenter-name">Guerra</div>
+          <div class="presenter-role">Historia &amp; ejemplo RPM</div>
+        </div>
+      </div>
+      <div class="presenter">
+        <div class="presenter-num">04</div>
+        <div>
+          <div class="presenter-name">Angie</div>
+          <div class="presenter-role">Aplicaciones en Fórmula 1</div>
+        </div>
+      </div>
+      <div class="presenter">
+        <div class="presenter-num">05</div>
+        <div>
+          <div class="presenter-name" style="color: var(--yellow)" >Marquez</div>
+          <div class="presenter-role">Tecnologia y uso diario</div>
+        </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">LÍM → ∞</div>
+  <div class="footer-text">Matemáticas × Fórmula 1 — Límites B3DA</div>
+    <div class="footer-text">Derechos completamete reservados a B3DA 2026</div>
+    <div class="footer-text">SI LEISTE ESTO TE AMO PIPOL</div>
+    <a href="https://www.instagram.com/alxxr.mrqz/" target="_blank" rel="noopener noreferrer">
+      <div class="footer-text">Sígueme en Instagram</div>
+    </a>
+  <div class="footer-checker"></div>
+</footer>
+
+<script>
+// ── SCROLL REVEAL ──
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.reveal, .tl-item').forEach(el => obs.observe(el));
+
+// ── GAUGE ──
+const slider = document.getElementById('rpmslider');
+const rpmDisplay = document.getElementById('rpmdisplay');
+const rpmState = document.getElementById('rpmstate');
+const needle = document.getElementById('needle');
+const gaugeProg = document.getElementById('gaugeprogress');
+const gaugeTxt = document.getElementById('gauge-rpm-txt');
+
+const TOTAL_ARC = 503; // approx circumference of 180deg arc at r=160
+
+function updateGauge(val) {
+  const rpm = parseInt(val);
+  const formatted = rpm.toLocaleString('es-ES');
+
+  rpmDisplay.textContent = formatted + ' RPM';
+  gaugeTxt.textContent = formatted.replace('.', ',');
+
+  // Needle rotation: 0 RPM = -90deg, 9000 RPM = +90deg
+  const angle = -90 + (rpm / 9000) * 180;
+  needle.setAttribute('transform', `rotate(${angle}, 200, 230)`);
+
+  // Arc progress
+  const progress = (rpm / 9000) * TOTAL_ARC;
+  gaugeProg.setAttribute('stroke-dasharray', `${progress} ${TOTAL_ARC}`);
+  gaugeProg.setAttribute('d', 'M 40 230 A 160 160 0 0 1 360 230');
+
+  // Color & state
+  rpmState.className = 'rpm-state';
+  let color = '#E8002D';
+
+  if (rpm < 5500) {
+    rpmState.classList.add('early');
+    rpmState.textContent = 'MUY TEMPRANO';
+    color = '#555';
+  } else if (rpm < 5900) {
+    rpmState.classList.add('close');
+    rpmState.textContent = 'CASI LISTO';
+    color = '#FFD700';
+  } else if (rpm >= 5900 && rpm <= 6100) {
+    rpmState.classList.add('perfect');
+    rpmState.textContent = '¡MOMENTO PERFECTO!';
+    color = '#4ade80';
+    if (rpm >= 5990 && rpm <= 6050) {
+      rpmState.textContent = '✓ LÍMITE — CAMBIA!';
+    }
+  } else {
+    rpmState.classList.add('late');
+    rpmState.textContent = 'DEMASIADO TARDE';
+    color = '#E8002D';
+  }
+
+  gaugeProg.setAttribute('stroke', color);
+  rpmDisplay.style.color = color;
+}
+
+slider.addEventListener('input', () => updateGauge(slider.value));
+updateGauge(5000);
+
+// Auto-animate gauge on load
+let autoVal = 0;
+let dir = 1;
+let isUserInteracting = false;
+
+slider.addEventListener('mousedown', () => { isUserInteracting = true; });
+slider.addEventListener('touchstart', () => { isUserInteracting = true; });
+
+function autoAnimate() {
+  if (!isUserInteracting) {
+    autoVal += dir * 30;
+    if (autoVal >= 6200) dir = -1;
+    if (autoVal <= 0) dir = 1;
+    slider.value = autoVal;
+    updateGauge(autoVal);
+  }
+  requestAnimationFrame(autoAnimate);
+}
+
+setTimeout(() => autoAnimate(), 1200);
+</script>
+</body>
+</html>

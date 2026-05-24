@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formula 1</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;700;900&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --r:#E8002D;
+  --r2:#ff1a3c;
+  --bg:#080808;
+  --s1:#0f0f0f;
+  --s2:#141414;
+  --s3:#1a1a1a;
+  --border:rgba(255,255,255,.06);
+  --t:#f5f3f0;
+  --mt:#9a9590;
+  --head:'Unbounded',sans-serif;
+  --body:'Outfit',sans-serif;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--body);background:var(--bg);color:var(--t);overflow-x:hidden;cursor:none;}
+
+/* cursor */
+.cur{position:fixed;width:8px;height:8px;background:var(--r);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform .1s;}
+.cur2{position:fixed;width:32px;height:32px;border:1px solid rgba(232,0,45,.4);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:transform .15s,width .3s,height .3s;}
+
+/* NAV */
+nav{position:fixed;top:0;width:100%;z-index:500;padding:1.4rem 2.5rem;display:flex;align-items:center;justify-content:space-between;}
+nav::before{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,rgba(8,8,8,.9),transparent);backdrop-filter:blur(2px);pointer-events:none;}
+.logo{position:relative;font-family:var(--head);font-size:.9rem;font-weight:700;letter-spacing:.06em;}
+.logo sup{color:var(--r);font-size:.6em;vertical-align:super;}
+.nav-c{position:relative;display:flex;align-items:center;gap:2.5rem;}
+.nav-links{display:flex;gap:2rem;list-style:none;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mt);}
+.nav-links a{transition:color .2s;}
+.nav-links a:hover{color:var(--t);}
+.nav-btn{position:relative;font-family:var(--head);font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:.65rem 1.4rem;background:var(--r);color:#fff;border:none;cursor:none;transition:background .2s,transform .2s;}
+.nav-btn:hover{background:var(--r2);transform:translateY(-1px);}
+
+/* HERO */
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:0 2.5rem 4rem;overflow:hidden;}
+.hero-bg{position:absolute;inset:0;z-index:0;}
+.hero-bg img{width:100%;height:100%;object-fit:cover;object-position:center 30%;filter:brightness(.3) saturate(.5);}
+.hero-bg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 60% 40%,rgba(232,0,45,.08),transparent 70%),linear-gradient(to top,#080808 0%,rgba(8,8,8,.4) 50%,transparent 100%);}
+
+/* glow orb */
+.orb{position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(232,0,45,.12) 0%,transparent 70%);top:10%;right:-100px;z-index:1;animation:pulse 6s ease-in-out infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:.8;}50%{transform:scale(1.1);opacity:1;}}
+
+.hero-label{position:relative;z-index:2;display:inline-flex;align-items:center;gap:.6rem;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--mt);margin-bottom:1.5rem;align-self:flex-start;}
+.hero-label::before{content:'';width:20px;height:1px;background:var(--r);}
+.hero-h{position:relative;z-index:2;font-family:var(--head);font-weight:900;font-size:clamp(3.5rem,10vw,11rem);line-height:.88;letter-spacing:-.02em;text-transform:uppercase;margin-bottom:2.5rem;}
+.hero-h .thin{font-weight:300;color:rgba(245,243,240,.35);}
+.hero-h .accent{color:var(--r);display:block;}
+
+.hero-bottom{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;gap:2rem;flex-wrap:wrap;}
+.hero-desc{font-size:.9rem;line-height:1.85;color:var(--mt);max-width:38ch;font-weight:300;}
+.hero-desc strong{color:var(--t);font-weight:500;}
+.hero-actions{display:flex;gap:.8rem;align-items:center;flex-shrink:0;}
+.btn-p{font-family:var(--head);font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:.9rem 2rem;background:var(--r);color:#fff;cursor:none;transition:background .2s,transform .2s;}
+.btn-p:hover{background:var(--r2);transform:translateY(-2px);}
+.btn-g{font-family:var(--head);font-size:.7rem;font-weight:400;letter-spacing:.08em;text-transform:uppercase;padding:.9rem 2rem;border:1px solid rgba(255,255,255,.12);color:var(--mt);cursor:none;transition:border-color .2s,color .2s,transform .2s;}
+.btn-g:hover{border-color:rgba(255,255,255,.3);color:var(--t);transform:translateY(-2px);}
+
+/* scroll indicator */
+.scroll-ind{position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:.6rem;}
+.scroll-ind span{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--mt);}
+.scroll-line{width:1px;height:50px;background:linear-gradient(to bottom,rgba(232,0,45,.6),transparent);animation:scrollAnim 2s ease-in-out infinite;}
+@keyframes scrollAnim{0%{transform:scaleY(0);transform-origin:top;}50%{transform:scaleY(1);transform-origin:top;}51%{transform:scaleY(1);transform-origin:bottom;}100%{transform:scaleY(0);transform-origin:bottom;}}
+
+/* FEATURE SECTION */
+.feat-section{padding:7rem 2.5rem;display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;}
+.feat-tag{font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--r);margin-bottom:1.2rem;display:flex;align-items:center;gap:.5rem;}
+.feat-tag::before{content:'';width:16px;height:1px;background:var(--r);}
+.feat-h{font-family:var(--head);font-size:clamp(2rem,3.5vw,3.5rem);font-weight:900;line-height:1.05;text-transform:uppercase;letter-spacing:-.01em;margin-bottom:1.5rem;}
+.feat-h em{font-style:normal;font-weight:300;color:rgba(245,243,240,.4);}
+.feat-p{font-size:.9rem;line-height:1.9;color:var(--mt);font-weight:300;margin-bottom:2rem;}
+.feat-items{display:flex;flex-direction:column;gap:0;border:1px solid var(--border);}
+.feat-item{padding:1.2rem 1.4rem;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:1rem;transition:background .25s;}
+.feat-item:last-child{border-bottom:none;}
+.feat-item:hover{background:var(--s2);}
+.feat-num{font-family:var(--head);font-size:.7rem;font-weight:700;color:var(--r);min-width:24px;}
+.feat-item-body h4{font-family:var(--head);font-size:.85rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:.3rem;}
+.feat-item-body p{font-size:.8rem;line-height:1.7;color:var(--mt);font-weight:300;}
+
+/* cards tilted */
+.feat-visual{position:relative;height:480px;}
+.tcard{position:absolute;border-radius:16px;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.7);}
+.tcard img{width:100%;height:100%;object-fit:cover;display:block;}
+.tcard-main{width:340px;height:420px;top:0;left:50%;transform:translateX(-50%) rotate(-3deg);}
+.tcard-sec{width:220px;height:280px;bottom:0;right:0;transform:rotate(4deg);border:1px solid var(--border);}
+.tcard-sec img{filter:brightness(.6) saturate(.5);}
+.tcard-badge{position:absolute;bottom:1rem;left:1rem;background:rgba(8,8,8,.85);backdrop-filter:blur(12px);padding:.7rem 1rem;border-radius:8px;border:1px solid var(--border);}
+.tcard-badge strong{display:block;font-family:var(--head);font-size:1.2rem;font-weight:900;line-height:1;}
+.tcard-badge span{font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mt);}
+
+/* DARK CARDS SECTION */
+.cards-section{padding:0 2.5rem 7rem;}
+.cs-header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:3rem;}
+.cs-h{font-family:var(--head);font-size:clamp(1.8rem,3vw,3rem);font-weight:900;text-transform:uppercase;letter-spacing:-.01em;}
+.cs-h em{font-style:normal;font-weight:300;color:rgba(245,243,240,.35);}
+.cs-sub{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mt);}
+.cards-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);}
+.card-d{background:var(--s1);padding:2.2rem;transition:background .3s;cursor:none;position:relative;overflow:hidden;}
+.card-d::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(232,0,45,.08),transparent 60%);opacity:0;transition:opacity .4s;}
+.card-d:hover{background:var(--s2);}
+.card-d:hover::after{opacity:1;}
+.card-ico{width:44px;height:44px;background:rgba(232,0,45,.1);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:1.8rem;}
+.card-ico svg{width:22px;height:22px;stroke:var(--r);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
+.card-d h3{font-family:var(--head);font-size:1rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:.9rem;}
+.card-d p{font-size:.82rem;line-height:1.85;color:var(--mt);font-weight:300;}
+.card-d .c-tag{display:inline-block;margin-top:1.5rem;font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:rgba(232,0,45,.8);border:1px solid rgba(232,0,45,.2);padding:.3rem .75rem;border-radius:20px;}
+
+/* BIG STATEMENT */
+.statement{padding:7rem 2.5rem;text-align:center;position:relative;border-top:1px solid var(--border);border-bottom:1px solid var(--border);overflow:hidden;}
+.statement::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:800px;height:400px;background:radial-gradient(ellipse,rgba(232,0,45,.08),transparent 70%);pointer-events:none;}
+.statement-q{font-family:var(--head);font-size:clamp(2.8rem,6vw,7rem);font-weight:900;line-height:.95;text-transform:uppercase;letter-spacing:-.02em;position:relative;z-index:1;}
+.statement-q .light{font-weight:300;color:rgba(245, 243, 240, 0.747);}
+.statement-q .red{color:var(--r);}
+.statement-attr{margin-top:2rem;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--mt);position:relative;z-index:1;}
+
+/* HOW SECTION */
+.how-section{padding:7rem 2.5rem;display:grid;grid-template-columns:1fr 1.2fr;gap:6rem;align-items:start;}
+.how-left h2{font-family:var(--head);font-size:clamp(1.8rem,3vw,3rem);font-weight:900;text-transform:uppercase;letter-spacing:-.01em;line-height:1.1;margin-bottom:1.5rem;}
+.how-left p{font-size:.875rem;line-height:1.9;color:var(--mt);font-weight:300;}
+.steps{display:flex;flex-direction:column;gap:0;}
+.step{display:grid;grid-template-columns:72px 1fr;border-bottom:1px solid var(--border);transition:background .25s;}
+.step:first-child{border-top:1px solid var(--border);}
+.step-n{font-family:var(--head);font-size:3rem;font-weight:900;color:rgba(232,0,45,.15);padding:1.5rem;transition:color .3s;display:flex;align-items:center;justify-content:center;}
+.step:hover .step-n{color:var(--r);}
+.step-b{padding:1.5rem 1.5rem 1.5rem .5rem;border-left:1px solid var(--border);}
+.step-b h4{font-family:var(--head);font-size:.95rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.4rem;}
+.step-b p{font-size:.8rem;line-height:1.75;color:var(--mt);font-weight:300;}
+
+/* CTA SECTION */.cta-left{
+  padding:5rem 2.5rem;
+  background:var(--s1);
+  border-top:1px solid var(--border);
+
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+}
+
+.cta-left h2{
+  font-family:var(--head);
+  font-size:clamp(2rem,3.5vw,4rem);
+  font-weight:900;
+  text-transform:uppercase;
+  line-height:.95;
+  letter-spacing:-.02em;
+  margin-bottom:1.5rem;
+}
+
+.cta-left h2 .red{
+  color:var(--r);
+}
+
+.cta-left h2 .ghost{
+  font-weight:300;
+  color:rgba(245,243,240,.25);
+}
+
+.cta-left p{
+  font-size:.875rem;
+  line-height:1.9;
+  color:var(--mt);
+  font-weight:300;
+  max-width:40ch;
+  margin-bottom:2.5rem;
+}
+
+/* MARQUEE */
+.marquee-wrap{border-top:1px solid var(--border);border-bottom:1px solid var(--border);overflow:hidden;padding:1.5rem 0;}
+.marquee-t{display:flex;gap:3rem;animation:mq 20s linear infinite;white-space:nowrap;}
+.marquee-t2{display:flex;gap:3rem;animation:mq 20s linear infinite;white-space:nowrap;flex-shrink:0;}
+.marquee-item{font-family:var(--head);font-size:.85rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(245,243,240,.12);display:flex;align-items:center;gap:1.5rem;}
+.marquee-item.accent{color:rgba(232,0,45,.5);}
+@keyframes mq{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+/* FOOTER */
+footer{padding:2rem 2.5rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.footer-l{font-family:var(--head);font-size:.8rem;font-weight:700;letter-spacing:.06em;}
+.footer-l sup{color:var(--r);font-size:.6em;}
+.footer-r{font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(154,149,144,.4);}
+
+/* REVEAL */
+.rev{opacity:0;transform:translateY(32px);transition:opacity .9s ease,transform .9s ease;}
+.rev.in{opacity:1;transform:none;}
+.rev-d1{transition-delay:.1s;}
+.rev-d2{transition-delay:.2s;}
+.rev-d3{transition-delay:.3s;}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .nav-links,.nav-btn{display:none;}
+  .hero-h{font-size:clamp(3rem,12vw,6rem);}
+  .stats-strip{grid-template-columns:repeat(2,1fr);}
+  .feat-section,.how-section{grid-template-columns:1fr;gap:3rem;padding:4rem 1.5rem;}
+  .feat-visual{height:360px;}
+  .tcard-main{width:260px;height:330px;}
+  .tcard-sec{width:170px;height:220px;}
+  .cards-grid{grid-template-columns:1fr;}
+  .cards-section{padding:0 1.5rem 5rem;}
+  .statement{padding:5rem 1.5rem;}
+  .cta-section{grid-template-columns:1fr;}
+  .cta-left{padding:4rem 1.5rem;}
+  .cta-right{display:none;}
+  footer{flex-direction:column;gap:1rem;padding:2rem 1.5rem;}
+  .hero{padding:0 1.5rem 4rem;}
+  .stat-c{padding:2rem 1.5rem;}
+  .hero-bottom{flex-direction:column;align-items:flex-start;}
+}
+
+#corredor-lluvia{
+  background-image: url('CorredorLluvia.jpg');
+  background-size: cover;
+  background-position: center;
+}
+
+.how-section{
+  background-image: 
+    linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)),
+    url('Teams.jpg');
+  background-size: cover;
+  background-position: center;
+}
+</style>
+</head>
+<body>
+
+<div class="cur" id="cur"></div>
+<div class="cur2" id="cur2"></div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg">
+    <img src="FondoF1.jpg" alt="">
+  </div>
+  <div class="orb"></div>
+  <h1 class="hero-h">
+    <span class="thin">LA CUMBRE</span><br>
+    <span>DE LA INCREIBLE</span><br>
+    <span class="accent">F1.</span>
+  </h1>
+
+  <div class="hero-bottom">
+    <p class="hero-desc">
+      Veinticuatro circuitos. Veinte pilotos.<br>
+      <strong>Cero margen de error.</strong><br>
+      Bienvenido al deporte más rápido del mundo.
+    </p>
+    <div class="hero-actions">
+      <a href="https://www.formula1.com/" class="btn-g">Cómo funciona</a>
+    </div>
+  </div>
+</section>
+
+<section class="feat-section" id="feat">
+  <div class="rev">
+    <p class="feat-tag">Qué es la Fórmula 1</p>
+    <h2 class="feat-h">UN DEPORTE <em>de</em><br>EXTREMOS</h2>
+    <p class="feat-p">No es solo velocidad. Es la unión de ingeniería punta, psicología bajo presión y estrategia en tiempo real. Todo pasando a 300 km/h.</p>
+    <div class="feat-items">
+      <div class="feat-item">
+        <span class="feat-num">01</span>
+        <div class="feat-item-body">
+          <h4>Monoplazas</h4>
+          <p>Cada auto es una obra de ingeniería diseñada desde cero. El suelo genera más carga aerodinámica que las alas combinadas.</p>
+        </div>
+      </div>
+      <div class="feat-item">
+        <span class="feat-num">02</span>
+        <div class="feat-item-body">
+          <h4>Tecnología híbrida</h4>
+          <p>Motores con más del 50% de eficiencia térmica. Los más avanzados del mundo, desarrollados en F1 primero.</p>
+        </div>
+      </div>
+      <div class="feat-item">
+        <span class="feat-num">03</span>
+        <div class="feat-item-body">
+          <h4>Estrategia en vivo</h4>
+          <p>300 GB de datos por fin de semana. El ingeniero de pista toma decisiones que valen campeonatos en segundos.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="feat-visual rev rev-d2">
+    <div class="tcard tcard-main">
+      <img src="F1🖤.jpg" alt="F1 car">
+      <div class="tcard-badge">
+        <strong>+340</strong>
+        <span>km/h en carrera</span>
+      </div>
+    </div>
+    <div class="tcard tcard-sec">
+      <img src="Corredor.jpg" alt="Pit stop">
+    </div>
+  </div>
+</section>
+
+<!-- CARDS SECTION -->
+<section class="cards-section">
+  <div class="cs-header rev">
+    <h2 class="cs-h">LOS TRES <em>pilares</em></h2>
+    <span class="cs-sub">Por qué importa</span>
+  </div>
+  <div class="cards-grid">
+    <div class="card-d rev rev-d1">
+      <div class="card-ico">
+        <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </div>
+      <h3>Velocidad</h3>
+      <p>Frenada de 300 a 0 km/h en menos de 100 metros. Fuerzas laterales de 6G en curva. El cuerpo humano al límite físico.</p>
+      <span class="c-tag">Rendimiento</span>
+    </div>
+    <div class="card-d rev rev-d2">
+      <div class="card-ico">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M2 12h4M18 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+      </div>
+      <h3>Innovación</h3>
+      <p>Tecnología que nace en F1 y llega a tus autos de calle años después. Frenos de carbono, híbridos, materiales compuestos.</p>
+      <span class="c-tag">Tecnología</span>
+    </div>
+    <div class="card-d rev rev-d3">
+      <div class="card-ico">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <h3>Rivalidad</h3>
+      <p>Las mejores historias del deporte. Senna contra Prost. Hamilton contra Verstappen. Humanos bajo presión extrema.</p>
+      <span class="c-tag">Drama</span>
+    </div>
+  </div>
+</section>
+
+
+<div class="marquee-wrap">
+  <div style="display:flex;">
+    <div class="marquee-t">
+      <span class="marquee-item">VELOCIDAD</span>
+      <span class="marquee-item accent">—</span>
+      <span class="marquee-item">ESTRATEGIA</span>
+      <span class="marquee-item accent">—</span>
+      <span class="marquee-item">TECNOLOGÍA</span>
+      <span class="marquee-item accent">—</span>
+      <span class="marquee-item">PRECISIÓN</span>
+      <span class="marquee-item accent">—</span>
+      <span class="marquee-item">RIVALIDAD</span>
+      <span class="marquee-item accent">—</span>
+      <span class="marquee-item">VELOCIDAD</span>
+      <span class="marquee-item accent">—</span>
+      <span class="marquee-item">ESTRATEGIA</span>
+      <span class="marquee-item accent">—</span>
+      <span class="marquee-item">TECNOLOGÍA</span>
+      <span class="marquee-item accent">—</span>
+      <span class="marquee-item">PRECISIÓN</span>
+      <span class="marquee-item accent">—</span>
+      <span class="marquee-item">RIVALIDAD</span>
+      <span class="marquee-item accent">—</span>
+    </div>
+    <div class="marquee-t">
+      <span class="marquee-item">VELOCIDAD</span>
+      <span class="marquee-item accent">—</span>
+      <span class="marquee-item">ESTRATEGIA</span>
+      <span class="marquee-item accent">—</span>
+      <span class="marquee-item">TECNOLOGÍA</span>
+      <span class="marquee-item accent">—</span>
+      <span class="marquee-item">PRECISIÓN</span>
+      <span class="marquee-item accent">—</span>
+      <span class="marquee-item">RIVALIDAD</span>
+      <span class="marquee-item accent">—</span>
+      <span class="marquee-item">VELOCIDAD</span>
+      <span class="marquee-item accent">—</span>
+      <span class="marquee-item">ESTRATEGIA</span>
+      <span class="marquee-item accent">—</span>
+      <span class="marquee-item">TECNOLOGÍA</span>
+      <span class="marquee-item accent">—</span>
+      <span class="marquee-item">PRECISIÓN</span>
+      <span class="marquee-item accent">—</span>
+      <span class="marquee-item">RIVALIDAD</span>
+      <span class="marquee-item accent">—</span>
+    </div>
+  </div>
+</div>
+
+
+<div class="statement" id="corredor-lluvia">
+  <div class="statement-q rev">
+    <span class="light">UN PIT STOP</span><br>
+    <span>PERFECTO DURA</span><br>
+    <span class="red">1.8 SEGUNDOS.</span>
+  </div>
+  <p class="statement-attr rev rev-d1">20 personas,
+     un auto,
+     cero margen de error.</p>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="how-section" id="how">
+  <div class="how-left rev">
+    <h2>UN FIN DE SEMANA EN TRES ACTOS</h2>
+    <p>Antes del domingo hay un proceso técnico y estratégico. Cada sesión tiene un propósito y cada decisión afecta el resultado final.</p>
+  </div>
+  <div class="steps rev rev-d1">
+    <div class="step">
+      <div class="step-n">1</div>
+      <div class="step-b">
+        <h4>Prácticas libres</h4>
+        <p>Se prueban configuraciones. Cada vuelta genera datos que los ingenieros analizan de inmediato para optimizar el auto.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-n">2</div>
+      <div class="step-b">
+        <h4>Clasificación</h4>
+        <p>Una vuelta. Un intento. El piloto lleva el auto al límite absoluto para ganar la mejor posición de salida.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-n">3</div>
+      <div class="step-b">
+        <h4>Carrera</h4>
+        <p>50–70 vueltas donde neumáticos, estrategia, clima y reflejos se combinan. Puede ganar quien salió décimo.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-n">+</div>
+      <div class="step-b">
+        <h4>Sprint (circuitos seleccionados)</h4>
+        <p>Una carrera corta el sábado que da puntos y complica toda la estrategia del fin de semana.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-left rev" id="cta">
+  
+    <h2>Aprendamos<br><span class="red">DE</span><br><span class="ghost">Matematicas</span></h2>
+    <p>¿Sabias que la matematica es fundamental en la formula 1?</p>
+
+    <div class="buttonsB3DA">
+      <a href="Limites.html" class="btn-g">Limites</a>
+       <a href="F1game.html" class="btn-g">Juego</a>
+      <a href="f1-calculadora-limites.html" class="btn-g">Calculadora</a>
+      <a href="MALGA.html" class="btn-g">IA</a>
+    </div>
+
+</section>
+
+<footer>
+  B3DA Feria de Matematicas Pre Universitaria &copy; 2026
+</footer>
+
+<script>
+// custom cursor
+const c=document.getElementById('cur'),c2=document.getElementById('cur2');
+let mx=0,my=0,cx=0,cy=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;c.style.left=mx+'px';c.style.top=my+'px';});
+function loop(){cx+=(mx-cx)*.18;cy+=(my-cy)*.18;c2.style.left=cx+'px';c2.style.top=cy+'px';requestAnimationFrame(loop);}
+loop();
+
+// card glow on mouse
+document.querySelectorAll('.card-d').forEach(card=>{
+  card.addEventListener('mousemove',e=>{
+    const r=card.getBoundingClientRect();
+    card.style.setProperty('--mx',((e.clientX-r.left)/r.width*100)+'%');
+    card.style.setProperty('--my',((e.clientY-r.top)/r.height*100)+'%');
+  });
+});
+
+// reveal
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in');});
+},{threshold:.1});
+document.querySelectorAll('.rev').forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>

@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>F1 Calculadora de Límites — B3DA</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Barlow+Condensed:wght@300;400;500;600;700&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.11.1/math.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --f1-red: #E8002D; --f1-red-dark: #B0001F; --f1-red-glow: rgba(232,0,45,0.15);
+  --bg-black: #0A0A0A; --bg-panel: #181818; --bg-card: #1E1E1E; --bg-input: #141414;
+  --border: rgba(255,255,255,0.07); --border-strong: rgba(255,255,255,0.15);
+  --text-white: #FFF; --text-muted: rgba(255,255,255,0.5); --text-dim: rgba(255,255,255,0.25);
+  --gold: #FFD700; --teal: #00D2BE;
+}
+html { scroll-behavior: smooth; 
+background:var(--bg-black); }
+body { background-image: 
+    linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)),
+    url('f1carr.jpg'); background-attachment: fixed; background-size: cover; color: var(--text-white); font-family: 'Barlow',sans-serif; min-height: 100vh; overflow-x: hidden; position: relative; }
+body::before { content:''; position:fixed; inset:0; pointer-events:none; z-index:0; background:repeating-linear-gradient(92deg,transparent,transparent 120px,rgba(255,255,255,0.012) 120px,rgba(255,255,255,0.012) 121px); }
+body::after { content:''; position:fixed; inset:0; pointer-events:none; z-index:0; background-image:repeating-linear-gradient(45deg,rgba(255,255,255,0.015) 0px,rgba(255,255,255,0.015) 1px,transparent 1px,transparent 8px),repeating-linear-gradient(-45deg,rgba(255,255,255,0.015) 0px,rgba(255,255,255,0.015) 1px,transparent 1px,transparent 8px); }
+.container { position:relative; z-index:1; max-width:920px; margin:0 auto; padding:0 24px 60px; }
+.top-stripe { background:var(--f1-red); height:5px; width:100%; position:relative; z-index:10; }
+header { padding:32px 0 24px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border); position:relative; }
+header::after { content:''; position:absolute; bottom:-1px; left:0; width:120px; height:2px; background:var(--f1-red); }
+.f1-logo { display:flex; align-items:center; gap:16px; }
+.header-right { text-align:right; }
+.header-right .tag { font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:700; letter-spacing:.15em; color:var(--f1-red); text-transform:uppercase; display:block; margin-bottom:4px; }
+.header-right .title { font-family:'Orbitron',sans-serif; font-size:20px; font-weight:700; color:var(--text-white); letter-spacing:.04em; line-height:1; }
+.header-right .subtitle { font-family:'Barlow Condensed',sans-serif; font-size:12px; color:var(--text-muted); margin-top:5px; letter-spacing:.06em; text-transform:uppercase; }
+.sector-row { display:flex; align-items:center; gap:8px; margin:22px 0 14px; }
+.sector-badge { font-family:'Barlow Condensed',sans-serif; font-size:10px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--bg-black); background:var(--f1-red); padding:3px 10px; clip-path:polygon(0 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,0 100%); }
+.sector-badge.dark { background:#222; color:var(--f1-red); border:1px solid var(--f1-red); clip-path:none; }
+.sector-badge.dim  { background:#1a1a1a; color:var(--text-dim); border:1px solid var(--border); clip-path:none; }
+.sector-badge.teal { background:var(--teal); color:#000; clip-path:polygon(0 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,0 100%); }
+.sector-line { flex:1; height:1px; background:var(--border); }
+.sector-label { font-family:'Barlow Condensed',sans-serif; font-size:10px; letter-spacing:.12em; color:var(--text-dim); text-transform:uppercase; }
+.race-strip { display:flex; border:1px solid var(--border); margin:22px 0 18px; overflow:hidden; }
+.race-cell { flex:1; padding:9px 12px; border-right:1px solid var(--border); text-align:center; }
+.race-cell:last-child { border-right:none; }
+.race-cell .rc-label { font-family:'Barlow Condensed',sans-serif; font-size:10px; font-weight:700; letter-spacing:.15em; color:var(--text-dim); text-transform:uppercase; }
+.race-cell .rc-val { font-family:'Orbitron',sans-serif; font-size:14px; font-weight:700; color:var(--text-white); margin-top:2px; }
+.main-panel { background:var(--bg-panel); border:1px solid var(--border); border-top:3px solid var(--f1-red); padding:22px; margin-bottom:14px; position:relative; overflow:hidden; }
+.main-panel::before { content:'CALC'; position:absolute; right:-20px; top:50%; transform:translateY(-50%) rotate(90deg); font-family:'Orbitron',sans-serif; font-size:80px; font-weight:900; color:rgba(255,255,255,0.018); pointer-events:none; }
+.formula-display { background:var(--bg-input); border:1px solid var(--border); border-left:3px solid var(--f1-red); padding:13px 16px; margin-bottom:18px; display:flex; align-items:center; gap:10px; min-height:58px; }
+.formula-display .lim-text { font-family:'Orbitron',sans-serif; font-size:13px; font-weight:700; color:var(--f1-red); }
+.formula-display .arrow-symbol { color:var(--text-muted); font-size:16px; }
+.formula-display .expr-preview { font-family:'Barlow Condensed',sans-serif; font-size:21px; flex:1; word-break:break-all; }
+.formula-display .expr-preview.placeholder { color:var(--text-dim); font-size:14px; font-style:italic; }
+.inputs-grid { display:grid; grid-template-columns:1fr 110px 165px; gap:12px; margin-bottom:14px; }
+.field-group { display:flex; flex-direction:column; gap:5px; }
+.field-label { font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:700; letter-spacing:.15em; color:var(--f1-red); text-transform:uppercase; }
+.field-input { background:var(--bg-input); border:1px solid var(--border-strong); color:var(--text-white); font-family:'Barlow Condensed',sans-serif; font-size:17px; font-weight:500; padding:10px 12px; outline:none; transition:border-color .2s,background .2s; width:100%; }
+.field-input:focus { border-color:var(--f1-red); background:rgba(232,0,45,0.04); }
+.field-input::placeholder { color:var(--text-dim); font-size:13px; }
+.quick-btns { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:14px; }
+.quick-btn { background:var(--bg-card); border:1px solid var(--border); color:var(--text-muted); font-family:'Barlow Condensed',sans-serif; font-size:13px; font-weight:500; padding:4px 10px; cursor:pointer; transition:all .15s; }
+.quick-btn:hover { border-color:var(--f1-red); color:var(--text-white); background:var(--f1-red-glow); }
+.calc-btn { width:100%; padding:14px; background:var(--f1-red); border:none; color:#fff; font-family:'Orbitron',sans-serif; font-size:13px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; cursor:pointer; transition:background .2s,transform .1s; clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%,12px 50%); }
+.calc-btn:hover { background:#FF1430; }
+.calc-btn:active { transform:scale(.99); background:var(--f1-red-dark); }
+.error-msg { background:rgba(232,0,45,0.08); border:1px solid rgba(232,0,45,0.3); border-left:3px solid var(--f1-red); padding:10px 14px; font-family:'Barlow Condensed',sans-serif; font-size:14px; color:#FF6080; margin-top:10px; display:none; }
+.error-msg.visible { display:block; }
+.result-panel { margin-top:16px; display:none; animation:slideUp .35s cubic-bezier(.16,1,.3,1); }
+.result-panel.visible { display:block; }
+@keyframes slideUp { from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)} }
+.results-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:10px; }
+.res-card { background:var(--bg-card); border:1px solid var(--border); padding:13px; text-align:center; position:relative; overflow:hidden; }
+.res-card.main-result { border-color:var(--f1-red); background:rgba(232,0,45,0.06); }
+.res-card::after { content:''; position:absolute; bottom:0; left:0; right:0; height:2px; background:var(--border); }
+.res-card.main-result::after { background:var(--f1-red); }
+.res-card .res-title { font-family:'Barlow Condensed',sans-serif; font-size:10px; font-weight:700; letter-spacing:.12em; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px; }
+.res-card.main-result .res-title { color:var(--f1-red); }
+.res-card .res-value { font-family:'Orbitron',sans-serif; font-size:20px; font-weight:700; color:var(--text-white); word-break:break-all; line-height:1.1; }
+.res-card.main-result .res-value { font-size:26px; color:#FF4060; }
+.status-bar { background:var(--bg-input); border:1px solid var(--border); padding:9px 12px; display:flex; align-items:center; gap:8px; }
+.status-bar .status-text { font-family:'Barlow Condensed',sans-serif; font-size:13px; font-weight:500; color:var(--text-muted); }
+.status-bar.exists .status-text { color:var(--teal); }
+.status-bar.no-exist .status-text { color:var(--f1-red); }
+.status-bar.infinity .status-text { color:var(--gold); }
+.approach-table { width:100%; border-collapse:collapse; font-family:'Barlow Condensed',sans-serif; }
+.approach-table th { font-size:10px; font-weight:700; letter-spacing:.12em; color:var(--text-dim); text-transform:uppercase; padding:5px 9px; text-align:right; border-bottom:1px solid var(--border); }
+.approach-table th:first-child { text-align:left; }
+.approach-table td { font-size:13px; padding:5px 9px; text-align:right; border-bottom:1px solid rgba(255,255,255,0.04); color:var(--text-muted); font-variant-numeric:tabular-nums; }
+.approach-table td:first-child { text-align:left; color:var(--text-dim); }
+.approach-table td.left-val { color:#78C6FF; }
+.approach-table td.right-val { color:#FF9060; }
+.checker-accent { height:5px; background-image:repeating-linear-gradient(90deg,#fff 0,#fff 6px,#000 6px,#000 12px); opacity:.06; margin:18px 0; }
+
+/* ── GRAPH PANEL ── */
+.graph-panel { background:var(--bg-panel); border:1px solid var(--border); border-top:3px solid var(--teal); padding:22px; margin-top:14px; position:relative; overflow:hidden; display:none; animation:slideUp .4s cubic-bezier(.16,1,.3,1); }
+.graph-panel.visible { display:block; }
+.graph-panel::before { content:'GRAPH'; position:absolute; right:-26px; top:50%; transform:translateY(-50%) rotate(90deg); font-family:'Orbitron',sans-serif; font-size:70px; font-weight:900; color:rgba(0,210,190,0.04); pointer-events:none; }
+
+/* CHART WRAP — key: position:relative for overlay positioning */
+.chart-wrap { position:relative; width:100%; height:320px; background:#0d0d0d; border:1px solid var(--border); overflow:hidden; }
+.chart-wrap canvas { display:block; width:100% !important; height:100% !important; }
+
+/* ── F1 CAR — absolute over canvas ── */
+#car-container { position:absolute; pointer-events:none; z-index:10; transition:none; }
+#car-container.driving { transition:left 1.9s cubic-bezier(0.25,0.1,0.1,1), bottom 1.9s cubic-bezier(0.25,0.1,0.1,1); }
+
+/* Speed blur trail */
+#speed-trail { position:absolute; height:100%; width:80px; background:linear-gradient(90deg,transparent,rgba(232,0,45,0.07)); pointer-events:none; z-index:9; display:none; transition:left 1.9s cubic-bezier(0.25,0.1,0.1,1); }
+
+/* Vertical limit dashed line */
+#limit-vline { position:absolute; top:0; bottom:0; width:1px; pointer-events:none; z-index:8; background:repeating-linear-gradient(180deg,rgba(255,215,0,0.65) 0,rgba(255,215,0,0.65) 5px,transparent 5px,transparent 10px); }
+#limit-vtag { position:absolute; top:6px; transform:translateX(-50%); font-family:'Orbitron',sans-serif; font-size:10px; font-weight:700; color:var(--gold); background:rgba(0,0,0,0.85); padding:2px 7px; border:1px solid rgba(255,215,0,0.35); pointer-events:none; z-index:9; white-space:nowrap; }
+
+/* Horizontal limit line marker */
+#limit-hline { position:absolute; left:0; right:0; height:1px; pointer-events:none; z-index:8; background:rgba(0,210,190,0.35); }
+#limit-htag { position:absolute; right:6px; transform:translateY(-50%); font-family:'Orbitron',sans-serif; font-size:10px; font-weight:700; color:var(--teal); background:rgba(0,0,0,0.85); padding:2px 7px; border:1px solid rgba(0,210,190,0.3); pointer-events:none; z-index:9; white-space:nowrap; }
+
+/* Controls */
+.chart-controls { display:flex; align-items:center; gap:10px; margin-top:11px; flex-wrap:wrap; }
+.ctrl-label { font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:700; letter-spacing:.12em; color:var(--text-dim); text-transform:uppercase; white-space:nowrap; }
+.ctrl-range { -webkit-appearance:none; background:var(--bg-card); height:4px; border-radius:2px; outline:none; flex:1; min-width:80px; }
+.ctrl-range::-webkit-slider-thumb { -webkit-appearance:none; width:13px; height:13px; border-radius:50%; background:var(--teal); cursor:pointer; border:2px solid #000; }
+.ctrl-val { font-family:'Orbitron',sans-serif; font-size:11px; color:var(--teal); min-width:34px; }
+.anim-btn { padding:6px 15px; background:none; border:1px solid var(--teal); color:var(--teal); font-family:'Barlow Condensed',sans-serif; font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; cursor:pointer; transition:all .15s; flex-shrink:0; }
+.anim-btn:hover { background:rgba(0,210,190,0.1); }
+
+/* Legend */
+.chart-legend { display:flex; gap:16px; margin-top:9px; flex-wrap:wrap; }
+.legend-item { display:flex; align-items:center; gap:5px; font-family:'Barlow Condensed',sans-serif; font-size:12px; color:var(--text-muted); }
+.legend-dot { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+.legend-line { width:14px; height:2px; flex-shrink:0; }
+
+/* Telemetry */
+.telemetry-bar { display:grid; grid-template-columns:repeat(4,1fr); border:1px solid var(--border); margin-top:11px; border-top:2px solid var(--teal); }
+.telem-cell { padding:8px 10px; border-right:1px solid var(--border); text-align:center; }
+.telem-cell:last-child { border-right:none; }
+.telem-label { font-family:'Barlow Condensed',sans-serif; font-size:9px; font-weight:700; letter-spacing:.12em; color:var(--text-dim); text-transform:uppercase; }
+.telem-val { font-family:'Orbitron',sans-serif; font-size:13px; font-weight:700; color:var(--teal); margin-top:2px; }
+
+/* History */
+.history-item { background:var(--bg-panel); border:1px solid var(--border); border-left:3px solid var(--border); padding:10px 14px; margin-bottom:6px; display:flex; align-items:center; justify-content:space-between; cursor:pointer; transition:border-left-color .2s; }
+.history-item:hover { border-left-color:var(--f1-red); }
+.history-item .hi-expr { font-family:'Barlow Condensed',sans-serif; font-size:14px; color:var(--text-muted); }
+.history-item .hi-result { font-family:'Orbitron',sans-serif; font-size:12px; color:var(--f1-red); font-weight:600; }
+
+footer { border-top:1px solid var(--border); padding-top:16px; margin-top:32px; display:flex; align-items:center; justify-content:space-between; }
+.footer-brand { font-family:'Orbitron',sans-serif; font-size:11px; font-weight:600; letter-spacing:.2em; color:var(--text-dim); text-transform:uppercase; }
+.footer-brand span { color:var(--f1-red); }
+.footer-cr { font-family:'Barlow Condensed',sans-serif; font-size:12px; color:var(--text-dim); }
+
+@media(max-width:600px){
+  .inputs-grid { grid-template-columns:1fr; }
+  .results-grid { grid-template-columns:1fr; }
+  .race-strip { flex-wrap:wrap; }
+  .race-cell { min-width:50%; }
+  .telemetry-bar { grid-template-columns:repeat(2,1fr); }
+  footer { flex-direction:column; gap:8px; text-align:center; }
+  .chart-wrap { height:240px; }
+}
+</style>
+</head>
+<body>
+<div class="top-stripe"></div>
+<div class="container">
+
+<!-- HEADER -->
+<header>
+  <div class="f1-logo">
+    <img src="F1logo-removebg-preview.png" alt="F1 Logo"  height="60px" class="h-5 sm:h-7 object-contain object-left mb-1" onerror="this.style.display='none'">
+    <div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:.2em;color:var(--f1-red);text-transform:uppercase;">Formula 1®</div>
+      <div style="font-family:'Orbitron',sans-serif;font-size:12px;font-weight:700;color:#fff;letter-spacing:.05em;">Racing Math</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="tag">Análisis de Pista · B3DA</span>
+    <div class="title">CALCULADORA DE LÍMITES</div>
+    <div class="subtitle">Cálculo Diferencial con Gráficas</div>
+  </div>
+
+  <div >
+    <span style="font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;letter-spacing:.2em;color:var(--f1-red);text-transform:uppercase; cursor:pointer;" class="title" onclick="window.location.href='Index.html'">Volver Atrás</span>
+  </div>
+</header>
+
+<div class="race-strip">
+  <div class="race-cell"><div class="rc-label">Temporada</div><div class="rc-val">2025</div></div>
+  <div class="race-cell"><div class="rc-label">Modo</div><div class="rc-val">LÍMITES</div></div>
+  <div class="race-cell"><div class="rc-label">Motor</div><div class="rc-val">B3DA</div></div>
+  <div class="race-cell"><div class="rc-label">Precisión</div><div class="rc-val">10⁻⁵</div></div>
+  <div class="race-cell"><div class="rc-label">Cálculos</div><div class="rc-val" id="calc-count">0</div></div>
+</div>
+
+<div class="sector-row"><div class="sector-badge">Sector 1</div><div class="sector-line"></div><span class="sector-label">Entrada de Datos</span></div>
+
+<div class="main-panel">
+  <div class="formula-display">
+    <span class="lim-text">lím</span>
+    <div style="display:flex;flex-direction:column;align-items:center;margin:0 5px;gap:1px;">
+      <span style="font-family:'Barlow Condensed',sans-serif;font-size:11px;color:var(--text-dim);" id="preview-var">x</span>
+      <span class="arrow-symbol">→</span>
+      <span style="font-family:'Orbitron',sans-serif;font-size:12px;font-weight:600;color:var(--f1-red);" id="preview-point">a</span>
+    </div>
+    <span class="expr-preview placeholder" id="preview-expr">ingresa una expresión...</span>
+  </div>
+
+  <div class="inputs-grid">
+    <div class="field-group">
+      <label class="field-label" for="expr-input">f(x) — Expresión</label>
+      <input class="field-input" id="expr-input" type="text" placeholder="ej: sin(x)/x, (x^2-1)/(x-1)" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="field-group">
+      <label class="field-label" for="var-input">Variable</label>
+      <input class="field-input" id="var-input" type="text" value="x" maxlength="2">
+    </div>
+    <div class="field-group">
+      <label class="field-label" for="point-input">x tiende a</label>
+      <input class="field-input" id="point-input" type="text" placeholder="0, Infinity..." value="0">
+    </div>
+  </div>
+
+  <div class="quick-btns" id="quick-btns">
+    <button class="quick-btn" data-expr="sin(x)/x">sin(x)/x</button>
+    <button class="quick-btn" data-expr="(x^2-1)/(x-1)" data-point="1">(x²-1)/(x-1)</button>
+    <button class="quick-btn" data-expr="(1+1/x)^x" data-point="Infinity">(1+1/x)^x</button>
+    <button class="quick-btn" data-expr="(e^x-1)/x">(eˣ-1)/x</button>
+    <button class="quick-btn" data-expr="(cos(x)-1)/x">(cos(x)-1)/x</button>
+    <button class="quick-btn" data-expr="x*sin(1/x)">x·sin(1/x)</button>
+    <button class="quick-btn" data-expr="sqrt(x+4)-2" data-point="0">√(x+4)−2</button>
+    <button class="quick-btn" data-expr="(x^3-8)/(x-2)" data-point="2">(x³-8)/(x-2)</button>
+    <button class="quick-btn" data-expr="abs(x)/x" data-point="0">|x|/x</button>
+    <button class="quick-btn" data-expr="x^2-3*x+2" data-point="1">x²−3x+2</button>
+  </div>
+
+  <button class="calc-btn" onclick="calcular()">▶ CALCULAR LÍMITE + GRÁFICA</button>
+  <div class="error-msg" id="error-msg"></div>
+
+  <div class="result-panel" id="result-panel">
+    <div class="sector-row" style="margin:16px 0 12px;"><div class="sector-badge dark">Sector 2</div><div class="sector-line"></div><span class="sector-label">Resultado Numérico</span></div>
+    <div class="results-grid">
+      <div class="res-card"><div class="res-title">Límite por Izquierda (x→a⁻)</div><div class="res-value" id="left-limit">—</div></div>
+      <div class="res-card main-result"><div class="res-title">⚑ LÍMITE</div><div class="res-value" id="main-limit">—</div></div>
+      <div class="res-card"><div class="res-title">Límite por Derecha (x→a⁺)</div><div class="res-value" id="right-limit">—</div></div>
+    </div>
+    <div class="status-bar" id="status-bar"><span id="status-icon">●</span>&nbsp;<span class="status-text" id="status-text">Calculando...</span></div>
+    <div style="margin-top:12px;">
+      <div class="sector-row" style="margin:0 0 7px;"><div class="sector-badge dim">Sector 3</div><div class="sector-line"></div><span class="sector-label">Tabla de Aproximación</span></div>
+      <table class="approach-table">
+        <thead><tr><th style="text-align:left;">h</th><th style="color:#78C6FF;">f(a−h)</th><th style="color:#FF9060;">f(a+h)</th></tr></thead>
+        <tbody id="approach-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ GRAPH PANEL ═══════════════ -->
+<div class="graph-panel" id="graph-panel">
+  <div class="sector-row" style="margin:0 0 13px;">
+    <div class="sector-badge teal">Gráfica</div>
+    <div class="sector-line" style="background:rgba(0,210,190,0.2);"></div>
+    <button class="anim-btn" onclick="animateCar()">▶ ANIMAR CARRO</button>
+    <span class="sector-label">Visualización de Pista</span>
+  </div>
+
+  <div class="chart-wrap" id="chart-wrap">
+    <canvas id="limitChart"></canvas>
+
+    <!-- Overlays -->
+    <div id="speed-trail"></div>
+    <div id="limit-vline"></div>
+    <div id="limit-vtag"></div>
+    <div id="limit-hline"></div>
+    <div id="limit-htag"></div>
+
+    <!-- ═══ F1 CAR SVG ═══ -->
+    <div id="car-container">
+      <svg viewBox="0 0 150 58" width="150" height="58" xmlns="http://www.w3.org/2000/svg">
+        <!-- Exhaust flame -->
+        <ellipse cx="15" cy="32" rx="7" ry="2.5" fill="#FF6000" opacity=".3"/>
+        <ellipse cx="10" cy="32" rx="9" ry="1.5" fill="#FFA000" opacity=".15"/>
+
+        <!-- ── REAR WHEEL ── -->
+        <circle cx="33" cy="45" r="12" fill="#111" stroke="#2a2a2a" stroke-width="2.5"/>
+        <circle cx="33" cy="45" r="7"  fill="#1e1e1e"/>
+        <circle cx="33" cy="45" r="2.5" fill="#E8002D"/>
+        <line x1="33" y1="34" x2="33" y2="56" stroke="#E8002D" stroke-width="1.3" opacity=".65"/>
+        <line x1="24" y1="39" x2="42" y2="51" stroke="#E8002D" stroke-width="1.3" opacity=".65"/>
+        <line x1="24" y1="51" x2="42" y2="39" stroke="#E8002D" stroke-width="1.3" opacity=".65"/>
+        <!-- Rear tyre wall -->
+        <circle cx="33" cy="45" r="12" fill="none" stroke="#E8002D" stroke-width="1" opacity=".2"/>
+
+        <!-- ── FRONT WHEEL ── -->
+        <circle cx="113" cy="45" r="10" fill="#111" stroke="#2a2a2a" stroke-width="2.5"/>
+        <circle cx="113" cy="45" r="6"  fill="#1e1e1e"/>
+        <circle cx="113" cy="45" r="2" fill="#E8002D"/>
+        <line x1="113" y1="36" x2="113" y2="54" stroke="#E8002D" stroke-width="1.1" opacity=".65"/>
+        <line x1="105" y1="40" x2="121" y2="50" stroke="#E8002D" stroke-width="1.1" opacity=".65"/>
+        <line x1="105" y1="50" x2="121" y2="40" stroke="#E8002D" stroke-width="1.1" opacity=".65"/>
+
+        <!-- ── REAR WING ── -->
+        <rect x="5"  y="14" width="24" height="4.5" rx="1" fill="#E8002D"/>
+        <rect x="7"  y="10" width="20" height="4"   rx="1" fill="#C00020"/>
+        <rect x="5"  y="10" width="4"  height="18"  rx="0.5" fill="#292929"/>
+        <rect x="25" y="10" width="4"  height="18"  rx="0.5" fill="#292929"/>
+        <!-- DRS indicator -->
+        <line x1="5" y1="24" x2="29" y2="24" stroke="#00D2BE" stroke-width="0.9" opacity=".5"/>
+
+        <!-- ── MAIN BODY ── -->
+        <!-- Lower floor -->
+        <rect x="22" y="37" width="98" height="3" rx="0" fill="#0f0f0f"/>
+        <!-- Sidepod main -->
+        <path d="M22 36 L100 36 L103 34 L26 34 Z" fill="#B0001F"/>
+        <!-- Upper body/chassis -->
+        <path d="M22 34 Q28 18 56 18 L76 18 Q92 20 100 30 L103 34 L26 34 Z" fill="#E8002D"/>
+        <!-- Sidepod intake highlight -->
+        <path d="M40 22 L78 22 L80 26 L40 26 Z" fill="rgba(255,255,255,0.12)"/>
+        <!-- Bargeboard fin -->
+        <path d="M58 33 L64 22 L67 22 L62 33 Z" fill="#A00018" opacity=".8"/>
+
+        <!-- ── COCKPIT ── -->
+        <path d="M57 18 Q63 7 76 7 Q83 7 80 18 Z" fill="#090909"/>
+        <path d="M57 18 L82 18 L80 21 L59 21 Z" fill="#C00020"/>
+        <!-- Cockpit halo arch -->
+        <path d="M58 18 Q64 9 75 9 Q81 9 79 18" fill="none" stroke="#2a2a2a" stroke-width="2"/>
+        <!-- Halo center -->
+        <rect x="65" y="9" width="3" height="9" rx="1" fill="#1a1a1a"/>
+        <!-- Helmet -->
+        <ellipse cx="70" cy="13" rx="8" ry="7" fill="#E8002D"/>
+        <ellipse cx="71" cy="11" rx="5" ry="3.5" fill="#FF3050" opacity=".4"/>
+        <!-- Visor -->
+        <rect x="66" y="14" width="11" height="3" rx="1.5" fill="#0a0a0a"/>
+        <rect x="67" y="14.5" width="9" height="1.5" rx=".75" fill="#1a3a5a" opacity=".7"/>
+
+        <!-- ── NUMBER PLATE ── -->
+        <rect x="40" y="22" width="30" height="9" rx="1" fill="rgba(0,0,0,0.4)"/>
+        <text x="55" y="29" font-family="Orbitron,monospace" font-size="6.5" font-weight="700" fill="white" text-anchor="middle" letter-spacing="1.5">B3DA</text>
+
+        <!-- ── FRONT NOSE ── -->
+        <path d="M98 30 Q116 28 122 34 L118 37 Q104 35 98 32 Z" fill="#E8002D"/>
+        <!-- Front nose tip -->
+        <path d="M120 33 L130 35 L120 37 Z" fill="#C00020"/>
+
+        <!-- ── FRONT WING ── -->
+        <path d="M118 33 L143 33 L145 37 L116 37 Z" fill="#E8002D"/>
+        <path d="M120 30 L140 30 L142 33 L118 33 Z" fill="#C00020"/>
+        <rect x="118" y="30" width="3.5" height="13" rx="0.5" fill="#222"/>
+        <rect x="139" y="30" width="3.5" height="13" rx="0.5" fill="#222"/>
+        <!-- Front wing flap lines -->
+        <line x1="118" y1="33" x2="142" y2="33" stroke="rgba(255,255,255,0.12)" stroke-width="0.8"/>
+
+        <!-- Floor edge detail -->
+        <line x1="22" y1="37" x2="116" y2="37" stroke="#E8002D" stroke-width="0.7" opacity=".4"/>
+
+        <!-- Shadow -->
+        <ellipse cx="72" cy="58" rx="55" ry="4" fill="black" opacity=".4"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="chart-controls">
+    <span class="ctrl-label">Zoom</span>
+    <input type="range" class="ctrl-range" id="zoom-slider" min="0.2" max="6" step="0.1" value="1">
+    <span class="ctrl-val" id="zoom-val">×1.0</span>
+    <span class="ctrl-label" style="margin-left:10px;">Puntos</span>
+    <input type="range" class="ctrl-range" id="points-slider" min="60" max="500" step="10" value="200">
+    <span class="ctrl-val" id="points-val">200</span>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:8px;margin-top:8px;">
+    <div class="chart-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--f1-red);"></div>f(x)</div>
+      <div class="legend-item"><div class="legend-line" style="background:var(--gold);"></div>x → a</div>
+      <div class="legend-item"><div class="legend-line" style="background:var(--teal);"></div>Límite L</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#FF6060;border:2px solid #FF6060;background:transparent;width:9px;height:9px;border-radius:50%;"></div>Discontinuidad</div>
+    </div>
+  </div>
+
+  <div class="telemetry-bar">
+    <div class="telem-cell"><div class="telem-label">Pos. Carro (x)</div><div class="telem-val" id="tel-pos">—</div></div>
+    <div class="telem-cell"><div class="telem-label">f(pos)</div><div class="telem-val" id="tel-fval">—</div></div>
+    <div class="telem-cell"><div class="telem-label">Δ al Límite</div><div class="telem-val" id="tel-dist">—</div></div>
+    <div class="telem-cell"><div class="telem-label">Estado</div><div class="telem-val" id="tel-status">ESPERA</div></div>
+  </div>
+</div>
+
+<div class="checker-accent"></div>
+
+<div class="sector-row"><div class="sector-badge">Historial</div><div class="sector-line"></div><button onclick="clearHistory()" style="background:none;border:none;font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:.1em;color:var(--text-dim);cursor:pointer;text-transform:uppercase;">Limpiar ✕</button></div>
+<div id="history-list" style="margin-bottom:14px;"><div style="font-family:'Barlow Condensed',sans-serif;font-size:13px;color:var(--text-dim);padding:12px 0;text-align:center;letter-spacing:.1em;text-transform:uppercase;">Sin historial</div></div>
+
+<footer>
+  <div class="footer-brand">Formula 1<span>®</span> Racing Math</div>
+  <div class="footer-cr">Desarrollado por <strong style="color:var(--f1-red);font-family:'Orbitron',sans-serif;font-size:10px;">B3DA</strong> · Feria Matemática 2026 y si leiste esto me debes un beso</div>
+</footer>
+</div>
+
+<script>
+(function(){
+const exprInput   = document.getElementById('expr-input');
+const varInput    = document.getElementById('var-input');
+const pointInput  = document.getElementById('point-input');
+const resultPanel = document.getElementById('result-panel');
+const graphPanel  = document.getElementById('graph-panel');
+const errorMsg    = document.getElementById('error-msg');
+const calcCountEl = document.getElementById('calc-count');
+
+let history = [], totalCalcs = 0, currentChart = null;
+let curExpr = '', curVar = 'x', curPoint = 0, curResult = null;
+let animFrame = null;
+
+// ── Live preview ──
+['input'].forEach(ev => {
+  exprInput.addEventListener(ev, livePreview);
+  varInput.addEventListener(ev, livePreview);
+  pointInput.addEventListener(ev, livePreview);
+});
+function livePreview() {
+  const e=exprInput.value.trim(), v=varInput.value.trim()||'x', p=pointInput.value.trim()||'a';
+  document.getElementById('preview-var').textContent   = v;
+  document.getElementById('preview-point').textContent = p;
+  const el = document.getElementById('preview-expr');
+  if (e) { el.textContent=e; el.classList.remove('placeholder'); }
+  else   { el.textContent='ingresa una expresión...'; el.classList.add('placeholder'); }
+}
+document.getElementById('quick-btns').addEventListener('click', e => {
+  const b=e.target.closest('.quick-btn'); if(!b) return;
+  exprInput.value=b.dataset.expr||'';
+  if(b.dataset.point) pointInput.value=b.dataset.point;
+  livePreview(); calcular();
+});
+[exprInput,varInput,pointInput].forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter')calcular();}));
+
+// ── Math helpers ──
+function parsePoint(s) {
+  s=s.trim();
+  if(/^inf(inity)?$/i.test(s)||s==='∞') return Infinity;
+  if(/^-inf(inity)?$/i.test(s)||s==='-∞') return -Infinity;
+  try{return math.evaluate(s);}catch(e){return parseFloat(s);}
+}
+function evalF(expr,v,x) {
+  try{
+    const sc={}; sc[v]=x;
+    const r=math.evaluate(expr,sc);
+    return typeof r==='number'?r:(r&&typeof r.toNumber==='function'?r.toNumber():NaN);
+  }catch(e){return NaN;}
+}
+function fmtV(v){
+  if(v==null||isNaN(v)) return 'indef.';
+  if(!isFinite(v)) return v>0?'+∞':'-∞';
+  if(Math.abs(v)<1e-9) return '0';
+  return String(parseFloat(v.toPrecision(7)));
+}
+function computeLimit(expr,varN,pt) {
+  const steps=[1e-1,1e-2,1e-3,1e-4,1e-5];
+  if(!isFinite(pt)){
+    const s=pt>0?1:-1, bigs=[1e2,1e3,1e4,1e5,1e6];
+    const vals=bigs.map(v=>({x:s*v,val:evalF(expr,varN,s*v)}));
+    const last=vals[vals.length-1].val;
+    return{limit:isFinite(last)?last:null,leftLimit:last,rightLimit:last,exists:isFinite(last),isInfinity:!isFinite(last),
+      rows:vals.map(r=>({h:r.x.toExponential(0),left:fmtV(r.val),right:'—'}))};
+  }
+  const LV=steps.map(h=>({h,val:evalF(expr,varN,pt-h)}));
+  const RV=steps.map(h=>({h,val:evalF(expr,varN,pt+h)}));
+  const LL=LV[LV.length-1].val, RL=RV[RV.length-1].val;
+  const exists=isFinite(LL)&&isFinite(RL)&&Math.abs(LL-RL)<0.001;
+  return{limit:exists?(LL+RL)/2:null,leftLimit:LL,rightLimit:RL,exists,isInfinity:!isFinite(LL)||!isFinite(RL),
+    rows:steps.map((h,i)=>({h,left:fmtV(LV[i].val),right:fmtV(RV[i].val)}))};
+}
+
+// ── Chart ──
+function buildData(expr,varN,pt,zoom) {
+  const isInf=!isFinite(pt);
+  const range=isInf?1200/zoom:4/zoom;
+  const center=isInf?(pt>0?600:-600):pt;
+  const n=parseInt(document.getElementById('points-slider').value)||200;
+  const xs=[],ys=[];
+  for(let i=0;i<=n;i++){
+    const x=center-range+(2*range/n)*i;
+    const y=evalF(expr,varN,x);
+    xs.push(x);
+    ys.push(isFinite(y)&&Math.abs(y)<5000?y:null);
+  }
+  return{xs,ys,center,range};
+}
+function yBounds(ys){
+  const cl=ys.filter(y=>y!==null&&isFinite(y));
+  if(!cl.length) return{yMin:-2,yMax:2};
+  let mn=Math.min(...cl),mx=Math.max(...cl);
+  const pd=(mx-mn)*0.22||1;
+  return{yMin:mn-pd,yMax:mx+pd};
+}
+
+function drawChart(expr,varN,pt,limitVal,zoom=1){
+  const{xs,ys,center,range}=buildData(expr,varN,pt,zoom);
+  const{yMin,yMax}=yBounds(ys);
+
+  const datasets=[{
+    label:'f(x)', data:xs.map((x,i)=>({x,y:ys[i]})),
+    borderColor:'#E8002D', borderWidth:2.5, pointRadius:0, tension:0.3,
+    parsing:false, spanGaps:false, fill:false
+  }];
+  if(limitVal!==null&&isFinite(limitVal)){
+    datasets.push({
+      label:'L', data:xs.map(x=>({x,y:limitVal})),
+      borderColor:'rgba(0,210,190,0.5)', borderWidth:1.2, borderDash:[5,5],
+      pointRadius:0, tension:0, parsing:false, fill:false
+    });
+  }
+  // Mark hole/discontinuity
+  const pv=evalF(expr,varN,pt);
+  if(isFinite(pt)&&(!isFinite(pv)||Math.abs(pv)>500||isNaN(pv))){
+    const holeY=limitVal!==null&&isFinite(limitVal)?limitVal:(yMin+yMax)/2;
+    datasets.push({
+      label:'∄', data:[{x:pt,y:holeY}],
+      borderColor:'#FF6060', borderWidth:2.5, backgroundColor:'transparent',
+      pointRadius:9, pointStyle:'circle', pointBorderWidth:2.5, parsing:false
+    });
+  }
+
+  if(currentChart){currentChart.destroy();currentChart=null;}
+  const ctx=document.getElementById('limitChart').getContext('2d');
+  currentChart=new Chart(ctx,{
+    type:'line', data:{datasets},
+    options:{
+      animation:{duration:500,easing:'easeOutQuart'},
+      responsive:true, maintainAspectRatio:false,
+      scales:{
+        x:{type:'linear',min:center-range,max:center+range,
+          grid:{color:'rgba(255,255,255,0.045)',lineWidth:1},
+          ticks:{color:'rgba(255,255,255,0.38)',font:{family:'Barlow Condensed',size:11},maxTicksLimit:10,
+            callback:v=>parseFloat(Number(v).toPrecision(4))},
+          border:{color:'rgba(255,255,255,0.1)'}},
+        y:{min:yMin,max:yMax,
+          grid:{color:'rgba(255,255,255,0.045)',lineWidth:1},
+          ticks:{color:'rgba(255,255,255,0.38)',font:{family:'Barlow Condensed',size:11},maxTicksLimit:8,
+            callback:v=>parseFloat(Number(v).toPrecision(4))},
+          border:{color:'rgba(255,255,255,0.1)'}}
+      },
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          backgroundColor:'rgba(8,8,8,0.95)',borderColor:'rgba(232,0,45,0.5)',borderWidth:1,
+          titleColor:'#E8002D',bodyColor:'rgba(255,255,255,0.7)',
+          titleFont:{family:'Orbitron',size:11},bodyFont:{family:'Barlow Condensed',size:12},
+          callbacks:{
+            title:items=>`x = ${parseFloat(items[0].parsed.x.toPrecision(5))}`,
+            label:item=>`f(x) = ${item.parsed.y!==null?parseFloat(item.parsed.y.toPrecision(6)):'∄'}`
+          }
+        }
+      }
+    }
+  });
+
+  // Position overlays after render
+  requestAnimationFrame(()=>{
+    posOverlays(pt,center,range,limitVal,yMin,yMax);
+    placeCarStart(center,range,yMin,yMax);
+  });
+}
+
+function getScale(){ return currentChart?{x:currentChart.scales.x,y:currentChart.scales.y}:null; }
+
+function posOverlays(pt,center,range,limitVal,yMin,yMax){
+  const sc=getScale(); if(!sc) return;
+  const wrap=document.getElementById('chart-wrap');
+
+  // Vertical line at x=pt
+  if(isFinite(pt)){
+    const px=sc.x.getPixelForValue(pt);
+    document.getElementById('limit-vline').style.left=px+'px';
+    document.getElementById('limit-vtag').style.left=px+'px';
+    document.getElementById('limit-vtag').textContent=`x→${parseFloat(pt.toPrecision(4))}`;
+  } else {
+    document.getElementById('limit-vline').style.display='none';
+    document.getElementById('limit-vtag').style.display='none';
+  }
+
+  // Horizontal line at y=limitVal
+  if(limitVal!==null&&isFinite(limitVal)){
+    const py=sc.y.getPixelForValue(limitVal);
+    document.getElementById('limit-hline').style.top=py+'px';
+    document.getElementById('limit-htag').style.top=py+'px';
+    document.getElementById('limit-htag').textContent=`L=${parseFloat(limitVal.toPrecision(5))}`;
+  } else {
+    document.getElementById('limit-hline').style.display='none';
+    document.getElementById('limit-htag').style.display='none';
+  }
+}
+
+// ── CAR PLACEMENT ──
+const CAR_W=150, CAR_H=58;
+
+function carBottomFromY(pyCanvas){
+  const wrap=document.getElementById('chart-wrap');
+  const H=wrap.offsetHeight;
+  return Math.max(0, H - pyCanvas - CAR_H*0.35);
+}
+
+function placeCarStart(center,range,yMin,yMax){
+  const sc=getScale(); if(!sc) return;
+  const wrap=document.getElementById('chart-wrap');
+  const car=document.getElementById('car-container');
+  const xStart=sc.x.min+(sc.x.max-sc.x.min)*0.08;
+  const yRaw=evalF(curExpr,curVar,xStart);
+  const yClamped=isFinite(yRaw)?Math.max(sc.y.min,Math.min(sc.y.max,yRaw)):(yMin+yMax)/2;
+  const px=sc.x.getPixelForValue(xStart);
+  const py=sc.y.getPixelForValue(yClamped);
+  car.classList.remove('driving');
+  car.style.left=(px-CAR_W*0.5)+'px';
+  car.style.bottom=carBottomFromY(py)+'px';
+  car.style.display='block';
+  updateTelem(xStart);
+}
+
+window.animateCar=function(){
+  if(!currentChart||!curExpr) return;
+  const sc=getScale(); if(!sc) return;
+  const wrap=document.getElementById('chart-wrap');
+  const car=document.getElementById('car-container');
+  const trail=document.getElementById('speed-trail');
+
+  const xDest=isFinite(curPoint)
+    ? curPoint-(curPoint-sc.x.min)*0.015
+    : (curPoint>0?sc.x.max*0.88:sc.x.min*0.88);
+
+  const yRaw=evalF(curExpr,curVar,xDest);
+  const sc2=getScale();
+  const yClamped=isFinite(yRaw)?Math.max(sc2.y.min,Math.min(sc2.y.max,yRaw)):(sc2.y.min+sc2.y.max)/2;
+  const pxDest=sc2.x.getPixelForValue(xDest);
+  const pyDest=sc2.y.getPixelForValue(yClamped);
+
+  // Trail
+  trail.style.display='block';
+  trail.style.left=(pxDest-80)+'px';
+  setTimeout(()=>{trail.style.display='none';},2200);
+
+  car.classList.add('driving');
+  car.style.left=(pxDest-CAR_W*0.5)+'px';
+  car.style.bottom=carBottomFromY(pyDest)+'px';
+
+  document.getElementById('tel-status').textContent='ACELERANDO';
+  document.getElementById('tel-status').style.color='var(--f1-red)';
+
+  const xStart=sc.x.min+(sc.x.max-sc.x.min)*0.08;
+  const dur=1900, t0=performance.now();
+  function tick(ts){
+    const p=Math.min((ts-t0)/dur,1);
+    const ease=p<0.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+    updateTelem(xStart+(xDest-xStart)*ease);
+    if(p<1) animFrame=requestAnimationFrame(tick);
+    else {
+      document.getElementById('tel-status').textContent='LLEGÓ';
+      document.getElementById('tel-status').style.color='var(--teal)';
+    }
+  }
+  if(animFrame) cancelAnimationFrame(animFrame);
+  animFrame=requestAnimationFrame(tick);
+};
+
+function updateTelem(xPos){
+  const fv=evalF(curExpr,curVar,xPos);
+  document.getElementById('tel-pos').textContent=parseFloat(xPos.toPrecision(5));
+  document.getElementById('tel-fval').textContent=isFinite(fv)?parseFloat(fv.toPrecision(5)):'∄';
+  const d=Math.abs(xPos-curPoint);
+  document.getElementById('tel-dist').textContent=isFinite(d)?parseFloat(d.toPrecision(4)):'—';
+}
+
+// Zoom & points
+document.getElementById('zoom-slider').addEventListener('input',function(){
+  document.getElementById('zoom-val').textContent='×'+parseFloat(this.value).toFixed(1);
+  if(curExpr&&currentChart) redraw();
+});
+document.getElementById('points-slider').addEventListener('input',function(){
+  document.getElementById('points-val').textContent=this.value;
+  if(curExpr&&currentChart) redraw();
+});
+function redraw(){ drawChart(curExpr,curVar,curPoint,curResult?.limit,parseFloat(document.getElementById('zoom-slider').value)||1); }
+window.addEventListener('resize',()=>{if(curExpr&&currentChart) redraw();});
+
+// ── MAIN CALCULAR ──
+window.calcular=function(){
+  const expr=exprInput.value.trim(), varN=varInput.value.trim()||'x', pStr=pointInput.value.trim();
+  errorMsg.classList.remove('visible');
+  resultPanel.classList.remove('visible');
+  graphPanel.classList.remove('visible');
+  if(!expr){showError('⚑ Ingresa una expresión matemática.');return;}
+  let pt;
+  try{pt=parsePoint(pStr);}catch(e){showError('⚑ Punto de límite no válido.');return;}
+  try{evalF(expr,varN,1);}catch(e){showError('⚑ Expresión inválida: '+e.message);return;}
+  try{
+    const res=computeLimit(expr,varN,pt);
+    curExpr=expr; curVar=varN; curPoint=pt; curResult=res;
+
+    document.getElementById('left-limit').textContent=fmtV(res.leftLimit);
+    document.getElementById('right-limit').textContent=fmtV(res.rightLimit);
+    const mEl=document.getElementById('main-limit');
+    const sBar=document.getElementById('status-bar'), sTxt=document.getElementById('status-text'), sIcon=document.getElementById('status-icon');
+
+    if(res.exists&&res.limit!==null){
+      mEl.textContent=fmtV(res.limit);
+      sBar.className='status-bar exists'; sIcon.textContent='✔';
+      sTxt.textContent=`El límite EXISTE → L = ${fmtV(res.limit)}`;
+    }else if(res.isInfinity){
+      const inf=!isFinite(res.leftLimit)?fmtV(res.leftLimit):fmtV(res.rightLimit);
+      mEl.textContent=inf;
+      sBar.className='status-bar infinity'; sIcon.textContent='⚠';
+      sTxt.textContent=`Límite INFINITO — la función diverge hacia ${inf}`;
+    }else{
+      mEl.textContent='∄';
+      sBar.className='status-bar no-exist'; sIcon.textContent='✘';
+      sTxt.textContent=`El límite NO EXISTE — límites laterales ≠ (${fmtV(res.leftLimit)} ≠ ${fmtV(res.rightLimit)})`;
+    }
+
+    // Approach table
+    const tb=document.getElementById('approach-tbody'); tb.innerHTML='';
+    res.rows.forEach(r=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML=`<td>${r.h}</td><td class="left-val">${r.left}</td><td class="right-val">${r.right}</td>`;
+      tb.appendChild(tr);
+    });
+
+    resultPanel.classList.add('visible');
+    document.getElementById('tel-status').textContent='ESPERA';
+    document.getElementById('tel-status').style.color='var(--teal)';
+
+    setTimeout(()=>{
+      graphPanel.classList.add('visible');
+      setTimeout(()=>{
+        redraw();
+        setTimeout(()=>animateCar(),800);
+      },60);
+    },220);
+
+    totalCalcs++;
+    calcCountEl.textContent=totalCalcs;
+    addHist(expr,varN,pStr,res);
+  }catch(err){showError('⚑ Error al calcular: '+err.message);}
+};
+
+function showError(msg){errorMsg.textContent=msg;errorMsg.classList.add('visible');}
+
+function addHist(expr,varN,pt,res){
+  const r=res.exists&&res.limit!==null?fmtV(res.limit):res.isInfinity?'∞':'∄';
+  history.unshift({expr,varN,pt,result:r}); renderHist();
+}
+function renderHist(){
+  const el=document.getElementById('history-list');
+  if(!history.length){el.innerHTML='<div style="font-family:\'Barlow Condensed\',sans-serif;font-size:13px;color:var(--text-dim);padding:12px 0;text-align:center;letter-spacing:.1em;text-transform:uppercase;">Sin historial</div>';return;}
+  el.innerHTML=history.slice(0,6).map((h,i)=>`
+    <div class="history-item" onclick="loadH(${i})">
+      <div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:.15em;color:var(--text-dim);text-transform:uppercase;margin-bottom:2px;">lím ${h.varN}→${h.pt}</div>
+        <div class="hi-expr">f(${h.varN}) = ${h.expr}</div>
+      </div>
+      <div class="hi-result">${h.result}</div>
+    </div>`).join('');
+}
+window.loadH=function(i){const h=history[i];exprInput.value=h.expr;varInput.value=h.varN;pointInput.value=h.pt;livePreview();calcular();};
+window.clearHistory=function(){history=[];renderHist();};
+})();
+</script>
+</body>
+</html>

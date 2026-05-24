@@ -1,0 +1,2054 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>MALGA IA — Inteligencia Artificial F1 · B3DA</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Barlow+Condensed:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --red:#e80000;--red-d:#A50020;--red-g:rgba(232,0,45,0.1);
+  --teal:#d20000;--teal-g:rgba(0,210,190,0.08);
+  
+  --bg:#080808;--panel:#101010;--card:#161616;--inp:#0c0c0c;
+  --b1:rgba(255,255,255,0.06);--b2:rgba(255,255,255,0.11);
+  --w:#fff;--wm:rgba(255,255,255,.55);--wd:rgba(255,255,255,.28);--wdd:rgba(255,255,255,.1);
+  --mono:'Share Tech Mono',monospace;
+  --orb:'Orbitron',sans-serif;
+  --bar:'Barlow Condensed',sans-serif;
+}
+
+/* ── BASE ── */
+html,body{height:100%;}
+body{
+  background:var(--bg);color:var(--w);font-family:var(--bar);
+  display:flex;flex-direction:column;
+  overflow-x:hidden;overflow-y:auto;
+}
+
+
+.scan-line{position:fixed;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,rgba(0,210,190,.12),transparent);
+  animation:scan 5s linear infinite;pointer-events:none;z-index:300;}
+@keyframes scan{from{top:-2px}to{top:100vh}}
+
+
+.intro{position:fixed;inset:0;background:#080808;z-index:500;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;}
+.intro-logo{font-family:var(--orb);font-size:clamp(32px,8vw,52px);font-weight:900;letter-spacing:.1em;
+  background:linear-gradient(135deg,var(--red),#ff002b,var(--teal));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:popIn 1s cubic-bezier(.16,1,.3,1) .3s both;}
+@keyframes popIn{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:scale(1)}}
+.intro-sub{font-family:var(--bar);font-size:clamp(11px,3vw,13px);letter-spacing:.28em;color:var(--wd);
+  text-transform:uppercase;animation:popIn 1s .6s both;}
+.intro-bar{width:clamp(140px,40vw,200px);height:2px;background:var(--b1);margin-top:14px;
+  overflow:hidden;animation:popIn 1s .8s both;}
+.intro-prog{height:100%;background:linear-gradient(90deg,var(--red),var(--teal));
+  width:0%;animation:loadBar 1.6s 1s cubic-bezier(.4,0,.2,1) forwards;}
+@keyframes loadBar{to{width:100%}}
+.intro-txt{font-family:var(--mono);font-size:11px;color:var(--wd);animation:popIn 1s 1s both;}
+
+
+.topbar{height:5px;background:var(--red);position:relative;z-index:50;flex-shrink:0;}
+.topbar::after{content:'';position:absolute;right:0;top:0;width:70px;height:100%;background:var(--teal);}
+
+.header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 16px;border-bottom:1px solid var(--b1);
+  background:rgba(8,8,8,.97);position:sticky;top:0;z-index:40;
+  flex-shrink:0;gap:8px;
+}
+#sys-status{
+  font-family:var(--bar);font-size:9px;font-weight:600;letter-spacing:.08em;
+  color:var(--wd);text-transform:uppercase;white-space:nowrap;
+  cursor: pointer;
+  text-decoration: none;
+}
+#sys-status:hover{
+  font-family:var(--red);font-size:9px;font-weight:600;letter-spacing:.08em;
+  color:var(--red);text-transform:uppercase;white-space:nowrap;
+}
+.logo-block{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.logo-text{display:flex;flex-direction:column;}
+.logo-text .l1{font-family:var(--bar);font-size:9px;font-weight:700;letter-spacing:.22em;color:var(--red);text-transform:uppercase;}
+.logo-text .l2{font-family:var(--orb);font-size:10px;font-weight:700;color:var(--wm);letter-spacing:.05em;}
+.header-center{display:flex;flex-direction:column;align-items:center;flex:1;min-width:0;}
+.ai-name{font-family:var(--orb);font-size:clamp(14px,3vw,18px);font-weight:900;letter-spacing:.1em;
+  background:linear-gradient(90deg,var(--red),#FF4060,var(--teal));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;white-space:nowrap;}
+.ai-sub{font-family:var(--bar);font-size:clamp(8px,1.8vw,10px);font-weight:600;letter-spacing:.2em;
+  color:var(--wdd);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+.status-pill{display:flex;align-items:center;gap:5px;padding:5px 10px;flex-shrink:0;
+  border:1px solid rgba(0,210,190,.3);background:rgba(0,210,190,.05);}
+.sdot{width:6px;height:6px;border-radius:50%;background:var(--teal);animation:pulse 2s infinite;flex-shrink:0;}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(0,210,190,.4)}50%{box-shadow:0 0 0 4px rgba(0,210,190,0)}}
+.status-pill span{font-family:var(--orb);font-size:9px;font-weight:600;letter-spacing:.08em;color:var(--teal);white-space:nowrap;}
+
+/* ── MAIN LAYOUT: desktop side-by-side ── */
+.main{
+  display:flex;flex:1;min-height:0;
+  /* on desktop: side by side | on mobile: stacked via media query */
+}
+
+/* ── CHAT PANEL ── */
+.chat-panel{
+  display:flex;flex-direction:column;
+  width:390px;flex-shrink:0;
+  border-right:1px solid var(--b1);
+  background:var(--panel);
+  min-height:0;
+  /* desktop: fill viewport height naturally */
+}
+.chat-head{padding:10px 16px;border-bottom:1px solid var(--b1);
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.ch-left{display:flex;align-items:center;gap:8px;}
+.ch-icon{width:28px;height:28px;background:var(--red);display:flex;align-items:center;
+  justify-content:center;font-family:var(--orb);font-size:10px;font-weight:700;color:#fff;flex-shrink:0;}
+.ch-lbl{font-family:var(--orb);font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--wm);}
+.ch-freq{font-family:var(--mono);font-size:9px;color:var(--wd);}
+
+.chat-msgs{
+  flex:1;overflow-y:auto;padding:14px;
+  display:flex;flex-direction:column;gap:10px;
+  scroll-behavior:smooth;min-height:0;
+}
+.chat-msgs::-webkit-scrollbar{width:2px;}
+.chat-msgs::-webkit-scrollbar-thumb{background:var(--b2);}
+
+/* ── MESSAGES ── */
+.msg{display:flex;flex-direction:column;gap:3px;animation:msgIn .28s cubic-bezier(.16,1,.3,1);}
+@keyframes msgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.msg-lbl{font-family:var(--orb);font-size:8px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:0 3px;}
+.msg.user .msg-lbl{color:var(--gold);text-align:right;}
+
+.msg-bub{padding:9px 13px;font-family:var(--bar);font-size:clamp(13px,2.2vw,14px);
+  font-weight:400;line-height:1.55;position:relative;}
+.msg.user .msg-bub{background:rgba(255, 217, 0, 0);border:1px solid rgba(255, 217, 0, 0);
+  border-right:3px solid var(--gold);text-align:right;}
+  .msg.ai .msg-bub{background:rgba(0, 210, 189, 0);border:1px solid rgba(0, 210, 189, 0);border-left:3px solid var();}
+.msg.ai .msg-bub .formula{
+  font-family:var(--mono);font-size:clamp(11px,2vw,13px);background:rgba(0,0,0,.45);
+  border:1px solid var(--b2);padding:7px 11px;margin:7px 0;display:block;color:var(--teal);}
+.msg.ai .msg-bub .hl{color:var(--red);font-weight:700;}
+
+
+.typing-bub{display:flex;align-items:center;gap:5px;padding:13px 14px;}
+.tdot{width:6px;height:6px;border-radius:50%;background:var(--teal);animation:td 1.1s infinite;}
+.tdot:nth-child(2){animation-delay:.2s}.tdot:nth-child(3){animation-delay:.4s}
+@keyframes td{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.1)}}
+
+/* ── CHAT INPUT AREA ── */
+.chat-inp-area{padding:12px;border-top:1px solid var(--b1);flex-shrink:0;}
+.sq-wrap{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:9px;}
+.sq{background:none;border:1px solid var(--b1);color:var(--wd);font-family:var(--bar);
+  font-size:clamp(10px,2vw,11px);font-weight:500;padding:4px 9px;cursor:pointer;
+  transition:all .15s;white-space:nowrap;}
+.sq:hover{border-color:var(--red);color:var(--w);background:var(--red-g);}
+.inp-row{display:flex;gap:7px;}
+.chat-input{flex:1;background:var(--inp);border:1px solid var(--b2);color:var(--w);
+  font-family:var(--bar);font-size:14px;font-weight:500;padding:9px 12px;
+  outline:none;transition:border-color .2s;min-width:0;}
+.chat-input:focus{border-color:var(--teal);}
+.chat-input::placeholder{color:var(--wd);font-style:italic;font-size:12px;}
+.send-btn{padding:9px 16px;background:var(--red);border:none;color:#fff;font-family:var(--orb);
+  font-size:10px;font-weight:700;letter-spacing:.1em;cursor:pointer;transition:background .15s;flex-shrink:0;
+  clip-path:polygon(0 0,calc(100% - 7px) 0,100% 50%,calc(100% - 7px) 100%,0 100%);}
+.send-btn:hover{background:#FF1430;}
+.send-btn:disabled{background:#2a2a2a;cursor:not-allowed;opacity:.5;}
+
+/* ── RIGHT PANEL ── */
+.right-panel{
+  display:flex;flex-direction:column;flex:1;min-width:0;min-height:0;
+  background:var(--bg);overflow:hidden;
+}
+
+.viz-head{
+  padding:10px 16px;border-bottom:1px solid var(--b1);
+  display:flex;align-items:center;justify-content:space-between;
+  flex-shrink:0;gap:8px;flex-wrap:wrap;
+}
+.viz-title{font-family:var(--orb);font-size:clamp(9px,2vw,11px);font-weight:700;
+  letter-spacing:.08em;color:var(--wm);white-space:nowrap;}
+.viz-title span{color:var(--teal);}
+.phase-badge{font-family:var(--orb);font-size:9px;font-weight:700;
+  letter-spacing:.1em;padding:4px 10px;border:1px solid;text-transform:uppercase;white-space:nowrap;}
+.phase-badge.idle{border-color:var(--b2);color:var(--wd);}
+.phase-badge.collecting{border-color:rgba(255,215,0,.4);color:var(--gold);background:var(--gold-g);}
+.phase-badge.fitting{border-color:rgba(0,210,190,.4);color:var(--teal);background:var(--teal-g);}
+.phase-badge.converged{border-color:rgba(232,0,45,.4);color:var(--red);background:var(--red-g);}
+
+/* ── CHART AREA ── */
+.chart-area{
+  flex:1;position:relative;padding:12px;
+  min-height:220px;overflow:hidden;
+}
+.chart-wrap{
+  position:relative;width:100%;height:100%;
+  background:#080808;border:1px solid var(--b1);
+  min-height:200px;
+}
+.chart-wrap canvas{display:block;width:100%!important;height:100%!important;}
+
+/* Chart overlays — responsive text */
+.ov-tl{position:absolute;top:8px;left:8px;pointer-events:none;max-width:45%;}
+.ov-tr{position:absolute;top:8px;right:8px;pointer-events:none;text-align:right;}
+.ov-lbl{font-family:var(--mono);font-size:clamp(8px,1.5vw,10px);color:var(--wd);letter-spacing:.04em;white-space:nowrap;}
+.ov-val{font-family:var(--mono);font-size:clamp(11px,2vw,14px);color:var(--teal);font-weight:700;margin-top:1px;}
+.eq-box{font-family:var(--mono);font-size:clamp(9px,1.8vw,11px);color:rgba(255,255,255,.7);
+  background:rgba(0,0,0,.78);padding:4px 8px;border:1px solid var(--b1);border-left:2px solid var(--teal);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+.pred-box{font-family:var(--orb);font-size:clamp(10px,2vw,13px);font-weight:700;color:var(--red);
+  background:rgba(0,0,0,.82);border:1px solid rgba(232,0,45,.28);padding:4px 8px;margin-top:3px;white-space:nowrap;}
+
+/* ── METRICS BAR ── */
+.metrics-bar{
+  display:grid;grid-template-columns:repeat(5,1fr);
+  border-top:1px solid var(--b1);flex-shrink:0;
+}
+.mc{padding:8px 10px;border-right:1px solid var(--b1);text-align:center;
+  position:relative;overflow:hidden;}
+.mc:last-child{border-right:none;}
+.mc::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--b1);transition:background .3s;}
+.mc.active::after{background:var(--teal);}
+.mc.done::after{background:var(--red);}
+.m-lbl{font-family:var(--bar);font-size:clamp(7px,1.5vw,9px);font-weight:700;
+  letter-spacing:.1em;color:var(--wd);text-transform:uppercase;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;}
+.m-val{font-family:var(--orb);font-size:clamp(11px,2.2vw,15px);font-weight:700;
+  color:var(--teal);margin-top:2px;transition:color .3s;}
+.mc.done .m-val{color:var(--red);}
+.r2wrap{margin-top:3px;height:2px;background:var(--b1);border-radius:1px;overflow:hidden;}
+.r2fill{height:100%;background:var(--teal);border-radius:1px;width:0%;transition:width .35s,background .3s;}
+.r2fill.hi{background:var(--red);}
+
+/* ── PHASE LOG ── */
+.phase-log{
+  padding:7px 16px;border-top:1px solid var(--b1);flex-shrink:0;
+  height:48px;overflow:hidden;
+}
+.log-line{font-family:var(--mono);font-size:clamp(9px,1.8vw,11px);color:var(--wd);
+  letter-spacing:.03em;line-height:1.6;animation:logIn .2s ease;}
+.log-line.on{color:var(--wm);}
+@keyframes logIn{from{opacity:0;transform:translateX(-3px)}to{opacity:1;transform:translateX(0)}}
+
+
+@media(max-width:860px){
+  .main{flex-direction:column;}
+
+  .chat-panel{
+    width:100%;border-right:none;
+    border-bottom:1px solid var(--b1);
+    height:auto;flex-shrink:0;
+  }
+  /* Give chat messages a fixed scroll area on mobile */
+  .chat-msgs{max-height:38vh;min-height:120px;}
+
+  .right-panel{flex:none;width:100%;}
+
+  /* Chart needs explicit height when not in flex-fill context */
+  .chart-area{height:260px;flex:none;}
+
+  /* Hide logo SVG on small screens to save space */
+  .logo-block svg{display:none;}
+  .ai-sub{display:none;}
+}
+
+
+@media(max-width:520px){
+  .header{padding:8px 12px;}
+  .ai-name{font-size:15px;}
+  .logo-text{display:none;}
+
+  .chat-msgs{max-height:32vh;}
+  .sq-wrap{gap:3px;}
+  .sq{font-size:10px;padding:3px 7px;}
+
+
+  .metrics-bar{grid-template-columns:repeat(3,1fr);}
+  .mc:nth-child(4),.mc:nth-child(5){display:none;}
+
+  /* Smaller chart */
+  .chart-area{height:220px;}
+
+  /* Hide TR overlay on very small screens (epoch/samples) */
+  .ov-tr{display:none;}
+
+  .phase-log{height:44px;}
+  .log-line{font-size:9px;}
+}
+</style>
+</head>
+<body>
+
+<div class="scan-line"></div>
+
+<!-- INTRO -->
+<div class="intro" id="intro">
+  <div class="intro-logo"><img src="F1logo-removebg-preview.png" alt="F1 Logo" height="40px"></div>
+  <div class="intro-logo">MALGA IA</div>
+  <div class="intro-sub">Motor de Regresión Matemática · B3DA</div>
+  <div class="intro-bar"><div class="intro-prog"></div></div>
+  <div class="intro-txt">INICIALIZANDO SISTEMA NEURAL F1...</div>
+</div>
+
+<div class="topbar"></div>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="logo-block">
+      <div class="topbar-logo"><img src="F1logo-removebg-preview.png" alt="F1 Logo" height="30px"></div>
+    </svg>
+    <div class="logo-text">
+      <div class="l1">Formula 1® · B3DA</div>
+      <div class="l2">Feria Matemática 2026</div>
+    </div>
+  </div>
+  <div class="header-center">
+    <div class="ai-name">MALGA IA</div>
+  </div>
+  <div class="retroceder">
+    <a id="sys-status" href="Index.html" >Volver Atras</a>
+  </div>
+</header>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- ══ CHAT PANEL ══ -->
+  <div class="chat-panel">
+    <div class="chat-head">
+      <div class="ch-left">
+        <div class="ch-icon">RE</div>
+        <div class="ch-lbl">RACE ENGINEER AI</div>
+      </div>
+      <div class="ch-freq">FREQ: 147.300 MHz</div>
+    </div>
+
+    <div class="chat-msgs" id="chat-msgs">
+      <div class="msg ai">
+        <div class="msg-lbl">▶ MALGA IA · RACE ENGINEER</div>
+        <div class="msg-bub">
+          ¡Bienvenido a <span class="hl">MALGA IA</span>! Soy una IA que aprende conceptos matemáticos usando <span class="gd">regresión lineal</span> en tiempo real.<br><br>
+          Cuando hagas una pregunta, verás cómo recopilo datos, ajusto el modelo y extraigo conocimiento antes de responderte.<br><br>
+          <span class="hl">¡Pregúntame sobre límites, cálculo diferencial o regresión!</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-inp-area">
+      <div class="sq-wrap">
+        <button class="sq" onclick="sendQ(this.textContent)">limite</button>
+        <button class="sq" onclick="sendQ(this.textContent)">¿Cómo calcular un límite?</button>
+        <button class="sq" onclick="sendQ(this.textContent)">¿Qué es la regresión lineal?</button>
+        <button class="sq" onclick="sendQ(this.textContent)">Dame un ejemplo</button>
+        <button class="sq" onclick="sendQ(this.textContent)">¿Qué es una derivada?</button>
+        <button class="sq" onclick="sendQ(this.textContent)">¿Cómo se relacionan?</button>
+      </div>
+      <div class="inp-row">
+        <input class="chat-input" id="chat-input" placeholder="Escribe tu pregunta..." autocomplete="off"
+          onkeydown="if(event.key==='Enter')sendMsg()">
+        <button class="send-btn" id="send-btn" onclick="sendMsg()">ENVIAR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ RIGHT PANEL ══ -->
+  <div class="right-panel">
+
+    <div class="viz-head">
+      <div class="viz-title">VISUALIZACIÓN · <span>REGRESIÓN LINEAL</span></div>
+      <div class="phase-badge idle" id="phase-badge">EN ESPERA</div>
+    </div>
+
+    <div class="chart-area">
+      <div class="chart-wrap" id="chart-wrap">
+        <canvas id="reg-chart"></canvas>
+
+        <div class="ov-tl">
+          <div class="ov-lbl">ECUACIÓN DEL MODELO</div>
+          <div class="eq-box" id="eq-box">y = ? · x + ?</div>
+          <div class="ov-lbl" style="margin-top:6px;">LÍMITE PREDICHO (h→0)</div>
+          <div class="pred-box" id="pred-box">L = ?</div>
+        </div>
+
+        <div class="ov-tr">
+          <div class="ov-lbl">ÉPOCA</div>
+          <div class="ov-val" id="epoch-disp">0</div>
+          <div class="ov-lbl" style="margin-top:5px;">MUESTRAS</div>
+          <div class="ov-val" id="samples-disp">0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="metrics-bar">
+      <div class="mc" id="mc-r2">
+        <div class="m-lbl">R² (Ajuste)</div>
+        <div class="m-val" id="mv-r2">0.000</div>
+        <div class="r2wrap"><div class="r2fill" id="r2fill"></div></div>
+      </div>
+      <div class="mc" id="mc-mse">
+        <div class="m-lbl">Error MSE</div>
+        <div class="m-val" id="mv-mse">—</div>
+      </div>
+      <div class="mc" id="mc-m">
+        <div class="m-lbl">Pendiente m</div>
+        <div class="m-val" id="mv-m">—</div>
+      </div>
+      <div class="mc" id="mc-b">
+        <div class="m-lbl">Intercepto b</div>
+        <div class="m-val" id="mv-b">—</div>
+      </div>
+      <div class="mc" id="mc-cf">
+        <div class="m-lbl">Confianza</div>
+        <div class="m-val" id="mv-cf">—</div>
+      </div>
+    </div>
+
+    <div class="phase-log">
+      <div class="log-line on" id="log1">■ MALGA IA listo. Esperando consulta del piloto...</div>
+      <div class="log-line" id="log2"></div>
+    </div>
+
+  </div><!-- /right-panel -->
+</div><!-- /main -->
+
+<script>
+// ════════════════════════════════════════
+//  MALGA IA — Regresión Adaptativa F1
+//  B3DA · Feria Matemática 2026
+// ════════════════════════════════════════
+
+// Intro fade
+setTimeout(()=>{
+  const el=document.getElementById('intro');
+  el.style.transition='opacity .55s';el.style.opacity='0';
+  setTimeout(()=>el.style.display='none',580);
+},2700);
+
+// ── Sleep helper ──
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+// ── Chart ──
+let chart=null;
+
+function initChart(xl,yl){
+  if(chart){chart.destroy();chart=null;}
+  const ctx=document.getElementById('reg-chart').getContext('2d');
+  chart=new Chart(ctx,{
+    type:'scatter',
+    data:{datasets:[
+      {// 0 - data points
+        label:'Datos',data:[],
+        backgroundColor:'rgba(232,0,45,0.85)',borderColor:'#E8002D',
+        borderWidth:1.5,pointRadius:5,pointHoverRadius:7
+      },
+      {// 1 - regression line
+        label:'Regresión',data:[],type:'line',
+        borderColor:'rgba(0,210,190,.9)',borderWidth:2.5,
+        pointRadius:0,tension:0,fill:false,parsing:false,spanGaps:true
+      },
+      {// 2 - limit prediction star
+        label:'Límite',data:[],
+        backgroundColor:'#FFD700',borderColor:'#FFD700',
+        pointRadius:10,pointStyle:'star',borderWidth:2
+      }
+    ]},
+    options:{
+      responsive:true,maintainAspectRatio:false,animation:{duration:0},
+      scales:{
+        x:{title:{display:true,text:xl,color:'rgba(255,255,255,.38)',
+            font:{family:'Barlow Condensed',size:11,style:'italic'}},
+          grid:{color:'rgba(255,255,255,.04)'},
+          ticks:{color:'rgba(255,255,255,.35)',font:{family:'Barlow Condensed',size:11},maxTicksLimit:8},
+          border:{color:'rgba(255,255,255,.08)'}},
+        y:{title:{display:true,text:yl,color:'rgba(255,255,255,.38)',
+            font:{family:'Barlow Condensed',size:11,style:'italic'}},
+          grid:{color:'rgba(255,255,255,.04)'},
+          ticks:{color:'rgba(255,255,255,.35)',font:{family:'Barlow Condensed',size:11},maxTicksLimit:7},
+          border:{color:'rgba(255,255,255,.08)'}}
+      },
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          backgroundColor:'rgba(6,6,6,.96)',borderColor:'rgba(0,210,190,.3)',borderWidth:1,
+          titleColor:'#00D2BE',bodyColor:'rgba(255,255,255,.7)',
+          titleFont:{family:'Orbitron',size:10},bodyFont:{family:'Share Tech Mono',size:11},
+          callbacks:{
+            title:it=>`x = ${Number(it[0].parsed.x).toPrecision(4)}`,
+            label:it=>`f(x) = ${it.parsed.y!==null?Number(it.parsed.y).toPrecision(5):'∄'}`
+          }
+        }
+      }
+    }
+  });
+}
+initChart('h (distancia al punto)','f(a + h)');
+
+// ── Linear Regression ──
+function linReg(pts){
+  const n=pts.length;
+  if(n<2) return{m:0,b:pts[0]?.y??0,r2:0,mse:0};
+  const sx=pts.reduce((s,p)=>s+p.x,0),sy=pts.reduce((s,p)=>s+p.y,0);
+  const sxy=pts.reduce((s,p)=>s+p.x*p.y,0),sx2=pts.reduce((s,p)=>s+p.x*p.x,0);
+  const mx=sx/n,my=sy/n;
+  const den=n*sx2-sx*sx;
+  const m=den===0?0:(n*sxy-sx*sy)/den;
+  const b=my-m*mx;
+  const ssRes=pts.reduce((s,p)=>s+Math.pow(p.y-(m*p.x+b),2),0);
+  const ssTot=pts.reduce((s,p)=>s+Math.pow(p.y-my,2),0);
+  const r2=ssTot<1e-10?1:Math.max(0,1-ssRes/ssTot);
+  return{m,b,r2,mse:ssRes/n};
+}
+
+// ── Update metrics ──
+function updateMetrics(reg,n,ep){
+  const done=reg.r2>0.92;
+  document.getElementById('mv-r2').textContent=reg.r2.toFixed(4);
+  document.getElementById('mv-mse').textContent=reg.mse<0.0001?reg.mse.toExponential(2):reg.mse.toFixed(5);
+  document.getElementById('mv-m').textContent=reg.m.toFixed(4);
+  document.getElementById('mv-b').textContent=reg.b.toFixed(4);
+  document.getElementById('mv-cf').textContent=(reg.r2*100).toFixed(1)+'%';
+  document.getElementById('epoch-disp').textContent=ep;
+  document.getElementById('samples-disp').textContent=n;
+  const fill=document.getElementById('r2fill');
+  fill.style.width=(reg.r2*100)+'%';
+  fill.className='r2fill'+(done?' hi':'');
+  ['mc-r2','mc-mse','mc-m','mc-b','mc-cf'].forEach(id=>{
+    document.getElementById(id).className='mc'+(done?' done':' active');
+  });
+  document.getElementById('eq-box').textContent=`y = ${reg.m.toFixed(4)} · h + ${reg.b.toFixed(4)}`;
+}
+
+function setPhase(ph){
+  const b=document.getElementById('phase-badge');
+  b.className='phase-badge '+ph;
+  b.textContent={idle:'EN ESPERA',collecting:'RECOPILANDO',fitting:'AJUSTANDO',converged:'CONVERGIDO'}[ph];
+}
+
+function setLog(a,b=''){
+  const l1=document.getElementById('log1'),l2=document.getElementById('log2');
+  l1.textContent=a;l1.className='log-line on';
+  l2.textContent=b;
+}
+
+// ═══════════════════════════════════════
+//   CONFIGS POR TIPO DE PREGUNTA
+// ═══════════════════════════════════════
+const CONFIGS={
+  limite_que:{
+    fn:h=>Math.sin(h)/h, a:0,
+    hs:[0.9,0.8,0.75,0.7,0.65,0.6,0.55,0.5,0.45,0.4,0.35,0.3,0.25,0.2,0.15,0.1,0.07,0.05,0.03,0.01],
+    xl:'h (x se acerca a 0)',yl:'f(h) = sin(h)/h',
+    lbl:'lím sin(x)/x = 1'
+  },
+  limite_calc:{
+    fn:h=>(Math.pow(1+h,2)-1)/h+2, a:0,
+    hs:[0.8,0.75,0.7,0.65,0.6,0.55,0.5,0.45,0.4,0.35,0.3,0.25,0.2,0.15,0.1,0.08,0.05,0.03,0.01,0.005],
+    xl:'h (x se acerca a 1)',yl:'(x²-1)/(x-1)',
+    lbl:'lím (x²-1)/(x-1) = 2'
+  },
+  regresion:{
+    fn:h=>1.8*h+3.2+(Math.random()-.5)*.35, a:0,
+    hs:[0.4,0.9,1.4,1.9,2.4,2.9,3.4,3.9,4.4,4.9,5.4,5.9,6.4,6.9,7.4,7.9,8.4,8.9,9.4,9.9],
+    xl:'x (variable independiente)',yl:'y (variable dependiente)',
+    lbl:'ŷ = 1.8x + 3.2'
+  },
+  derivada:{
+    fn:h=>(Math.pow(0+h,3)-0)/h, a:0,
+    hs:[0.9,0.8,0.7,0.65,0.6,0.55,0.5,0.45,0.4,0.35,0.3,0.25,0.2,0.15,0.1,0.08,0.06,0.04,0.02,0.005],
+    xl:'Δx (incremento)',yl:'[f(x+Δx)-f(x)]/Δx',
+    lbl:"f'(0) → 0"
+  },
+  relacion:{
+    fn:h=>Math.exp(-h*.28)*(Math.sin(h)/h)+(Math.random()-.5)*.02, a:0,
+    hs:[1.5,1.3,1.1,1.0,0.9,0.8,0.7,0.6,0.5,0.45,0.4,0.35,0.3,0.25,0.2,0.15,0.1,0.07,0.04,0.01],
+    xl:'h (aproximación)',yl:'f(x) amortiguado',
+    lbl:'lím → 1 (convergencia)'
+  },
+  ejemplo:{
+    fn:h=>(Math.exp(h)-1)/h, a:0,
+    hs:[0.9,0.8,0.7,0.6,0.5,0.45,0.4,0.35,0.3,0.25,0.2,0.15,0.1,0.08,0.05,0.04,0.02,0.01,0.005,0.001],
+    xl:'h (x→0)',yl:'(eʰ - 1) / h',
+    lbl:'lím (eˣ-1)/x = 1'
+  }
+};
+
+// ── Intent detection ──
+function intent(q){
+
+  const s=q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+
+  if(/limite/.test(s)) return'limite_que';
+
+  if(/calcula|como se/.test(s))         return'limite_calc';
+
+  if(/regresion/.test(s))               return'regresion';
+
+  if(/derivada/.test(s))                return'derivada';
+
+  if(/relacion/.test(s))                return'relacion';
+
+  if(/ejemplo|muestra/.test(s))         return'ejemplo';
+
+  if(/limite/.test(s))                  return'limite_que';
+
+  return null; 
+}
+// ── Intent detection ──
+function intent(q){
+  const s=q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  if(/que es (un|el)? ?limite/.test(s)) return'limite_que';
+  if(/calcula|como se/.test(s))         return'limite_calc';
+  if(/regresion/.test(s))               return'regresion';
+  if(/derivada/.test(s))                return'derivada';
+  if(/relacion/.test(s))                return'relacion';
+  if(/ejemplo|muestra/.test(s))         return'ejemplo';
+  if(/limite/.test(s))                  return'limite_que';
+  
+  // Si no coincide con ninguna palabra clave, devolvemos null
+  return null; 
+}
+
+// ── Procesamiento principal ──
+async function procesarMensaje(q) {
+  addMsg('user', q);
+  
+  // 1. Revisamos si es una pregunta básica
+  const respuestaBasica = obtenerRespuestaBasica(q);
+  
+  if (respuestaBasica) {
+    // Respuesta instantánea sin gráficas
+    addMsg('ai', '', true); 
+    await sleep(400); 
+    removeTyping();
+    const bub = addMsg('ai', '');
+    typeEffect(bub, respuestaBasica, 20);
+    return;
+  }
+  
+  // 2. Si no es básica, iniciamos el motor matemático F1
+  const key = intent(q);
+  addMsg('ai', '', true);
+  
+  // Bloqueamos el botón y el input mientras calcula
+  const btn = document.getElementById('send-btn');
+  const inp = document.getElementById('chat-input');
+  btn.disabled = true; inp.disabled = true;
+  
+  if (key) {
+    // Si la IA reconoce el tema, ejecuta la gráfica correspondiente
+    await runLearning(key);
+    removeTyping();
+    const bub = addMsg('ai', '');
+    await typeEffect(bub, RES[key], 15);
+  } else {
+    // SI NO RECONOCE EL TEMA: Ejecuta una gráfica de análisis y responde el texto por defecto
+    await runLearning('regresion'); // Usamos regresión como animación visual de "búsqueda"
+    removeTyping();
+    const bub = addMsg('ai', '');
+    await typeEffect(bub, "Desconozco del tema, aún no me entrenan bien...", 15);
+  }
+  
+  // Desbloqueamos
+  btn.disabled = false; inp.disabled = false;
+  inp.focus();
+}
+
+// ── Textos suavizados para sonar más natural (Menos IA) ──
+const RES={
+  limite_que:`Básicamente, un <span class="hl">límite</span> nos dice cómo se comporta f(x) cuando x se acerca a un valor, sin llegar a tocarlo.<br><br>
+<span class="formula">lím f(x) = L  cuando  x → a</span>
+En la gráfica, el modelo extrapoló los datos hacia <strong>h = 0</strong> y el intercepto <em>b</em> nos dio la respuesta: <span class="gd">L ≈ 1</span>. Exactamente lo que vale <span class="hl">lím sin(x)/x = 1</span>.<br><br>
+Es la base del cálculo diferencial, sin esto no hay telemetría que valga.`,
+
+ limite:`Básicamente, un <span class="hl">límite</span> nos dice cómo se comporta f(x) cuando x se acerca a un valor, sin llegar a tocarlo.<br><br>
+<span class="formula">lím f(x) = L  cuando  x → a</span>
+En la gráfica, el modelo extrapoló los datos hacia <strong>h = 0</strong> y el intercepto <em>b</em> nos dio la respuesta: <span class="gd">L ≈ 1</span>. Exactamente lo que vale <span class="hl">lím sin(x)/x = 1</span>.<br><br>
+Es la base del cálculo diferencial, sin esto no hay telemetría que valga.`,
+
+  limite_calc:`Tienes tres formas de atacarlo:<br><br>
+<strong>1. Sustitución directa</strong>
+<span class="formula">lím (x²-1)/(x-1)  x→1  →  0/0</span>
+Nos da indeterminado, así que pasamos al plan B.<br><br>
+<strong>2. Factorización</strong>
+<span class="formula">(x+1)(x-1)/(x-1) = x+1  →  lím = 2 ✓</span>
+La regresión lo confirma: nos predijo <span class="gd">L = 2</span>.<br><br>
+<strong>3. Numérico</strong> — Esto es lo que acaba de hacer el motor: acercarse poquito a poco con valores de h más pequeños.`,
+
+  regresion:`La <span class="hl">Regresión Lineal</span> es tirar la mejor recta posible que pase en medio de tus datos para encontrar un patrón.<br><br>
+<span class="formula">ŷ = m · x + b</span>
+Aquí <span class="gd">m</span> es la inclinación y <span class="gd">b</span> donde cruza el eje. El sistema busca que el error sea lo más bajo posible.<br><br>
+El <span class="hl">R²</span> te dice qué tan bueno es el ajuste. Si llega a 1, es perfecto. Usé esto para predecir el límite antes de llegar a él.`,
+
+  derivada:`Míralo así: una <span class="hl">derivada</span> no es más que un límite especial que mide la velocidad a la que cambia algo en un instante exacto.<br><br>
+<span class="formula">f'(x) = lím [f(x+h) - f(x)] / h</span>
+<span class="formula">              h → 0</span>
+En la gráfica viste cómo al acercar h→0, llegamos a <span class="gd">f'(x) = 3x²</span>.<br><br>
+Toda la dinámica de un F1 se calcula con derivadas.`,
+
+  relacion:`Están súper conectados. De hecho, son como dos caras de la misma moneda:<br><br>
+<strong>① La regresión te predice límites:</strong>
+<span class="formula">Intercepto b = lím f(a+h) cuando h→0</span>
+<strong>② Los límites ajustan la regresión:</strong>
+<span class="formula">lím ∂MSE/∂m = 0  →  minimizamos el error</span>
+Al final, ambos tratan de adivinar hacia dónde "tiende" o converge una situación.`,
+
+  ejemplo:`Va un ejemplo clásico: <span class="hl">lím (eˣ-1)/x = 1</span> cuando x→0.<br><br>
+Si lo metes directo te da 0/0. Pero mira cómo el sistema se fue acercando:
+<span class="formula">h = 0.5  →  1.2974</span>
+<span class="formula">h = 0.1  →  1.0517</span>
+<span class="formula">h = 0.01 →  1.0050</span>
+<span class="formula">h→0     →  L ≈ 1.000 ✓</span>
+Los números no mienten. Este límite es la razón por la que la constante <em>e</em> es tan importante.`
+};
+
+// ═══════════════════════════════════════
+//   ANIMATION ENGINE
+// ═══════════════════════════════════════
+
+async function runLearning(key){
+  const cfg=CONFIGS[key]||CONFIGS.limite_que;
+  initChart(cfg.xl,cfg.yl);
+  setPhase('collecting');
+  setLog('■ Iniciando recopilación de datos de observación...','■ Preparando sensores de análisis...');
+  await sleep(500);
+
+  const pts=[];
+  let epoch=0;
+
+  for(let i=0;i<cfg.hs.length;i++){
+    const h=cfg.hs[i];
+    let y; try{y=cfg.fn(h);}catch(e){y=NaN;}
+    if(isNaN(y)||!isFinite(y)) continue;
+
+    pts.push({x:h,y});
+    epoch++;
+    chart.data.datasets[0].data=[...pts];
+
+    if(pts.length>=3){
+      const reg=linReg(pts);
+      const xMin=Math.min(...pts.map(p=>p.x))-.05;
+      const xMax=Math.max(...pts.map(p=>p.x))+.05;
+      chart.data.datasets[1].data=[{x:xMin,y:reg.m*xMin+reg.b},{x:xMax,y:reg.m*xMax+reg.b}];
+      chart.data.datasets[2].data=[{x:0,y:reg.b}];
+      document.getElementById('pred-box').textContent=`L ≈ ${reg.b.toFixed(5)}`;
+      updateMetrics(reg,pts.length,epoch);
+      setLog(
+        `■ Muestra ${i+1}/${cfg.hs.length} — h=${h.toFixed(3)}, f(a+h)=${y.toFixed(5)}`,
+        `■ Regresión: R²=${reg.r2.toFixed(4)} | Predicción L=${reg.b.toFixed(4)}`
+      );
+      if(reg.r2>0.92) setPhase('fitting');
+    } else {
+      setLog(`■ Muestra ${i+1}: h=${h.toFixed(3)} → f(a+h)=${y.toFixed(4)}`,'■ Recopilando más datos...');
+    }
+
+    chart.update('none');
+    const delay = i<4 ? 420 : i<9 ? 300 : i<15 ? 220 : 160;
+    await sleep(delay);
+  }
+
+  const fin=linReg(pts);
+  updateMetrics(fin,pts.length,epoch);
+  setPhase('converged');
+  document.getElementById('pred-box').textContent=`L = ${fin.b.toFixed(5)}`;
+  document.getElementById('sys-status').textContent='CONVERGIDO';
+  setLog(
+    `■ CONVERGENCIA — R² = ${fin.r2.toFixed(5)} | ${cfg.lbl}`,
+    `■ Confianza: ${(fin.r2*100).toFixed(2)}%`
+  );
+  await sleep(550);
+  return fin;
+}
+
+// ── Typing effect ──
+async function typeEffect(container,html,delay=13){
+  container.innerHTML='';
+  const tmp=document.createElement('div');
+  tmp.innerHTML=html;
+  const wrap=document.createElement('div');
+  container.appendChild(wrap);
+  async function walk(node,target){
+    if(node.nodeType===Node.TEXT_NODE){
+      const t=node.textContent;
+      for(let i=0;i<t.length;i++){
+        target.appendChild(document.createTextNode(t[i]));
+        if(i%4===0) await sleep(delay);
+        const msgs=document.getElementById('chat-msgs');
+        msgs.scrollTop=msgs.scrollHeight;
+      }
+    } else if(node.nodeType===Node.ELEMENT_NODE){
+      const el=document.createElement(node.tagName);
+      el.className=node.className||'';
+      target.appendChild(el);
+      for(const ch of node.childNodes) await walk(ch,el);
+    }
+  }
+  for(const ch of tmp.childNodes) await walk(ch,wrap);
+}
+
+// ── Chat helpers y Lógica Terminada ──
+// Intercepta las preguntas básicas y devuelve una respuesta humana
+function obtenerRespuestaBasica(q) {
+  // Limpiamos acentos, signos y pasamos a minúsculas para atrapar todo
+  const s = q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[¿?¡!]/g, '').trim();
+  
+  const basicas = {
+ 
+    // ════════════════════════════════════════
+    //  01. SALUDOS
+    // ════════════════════════════════════════
+    "hola": "¡Qué onda! Motores encendidos. ¿Qué calculamos hoy?",
+    "holis": "¡Holis! Aquí en los pits, dime qué necesitas.",
+    "hola como estas": "¡Hola! Todo al cien. ¿Listo para entrar a la pista de las mates?",
+    "buenas": "¡Buenas! Sistema activo, ¿en qué te ayudo?",
+    "buenos dias": "¡Buenos días! Pista despejada, dime qué necesitas.",
+    "buenos días": "¡Buenos días! Motores ya calientes.",
+    "buenas tardes": "¡Buenas tardes! ¿Listo para revisar unas métricas?",
+    "buenas noches": "¡Buenas noches! Aquí seguimos activos, no hay curfew en los pits.",
+    "buena tarde": "¡Buena tarde! ¿En qué te puedo echar una mano?",
+    "buena noche": "¡Buena noche! Igual aquí estoy encendido.",
+    "saludos": "¡Saludos! Telemetría preparada.",
+    "hey": "¡Hey! ¿Qué pasa?",
+    "hey malga": "¡Presente! Dime piloto.",
+    "que onda": "¡Qué onda! Todo al cien. ¿Y tú?",
+    "que pedo": "Todo en orden, sin fallos críticos.",
+    "que tal": "Todo tranquilo por acá. ¿Y tú?",
+    "como estas": "Todo al cien en los pits. ¿En qué te ayudo, piloto?",
+    "como andas": "Rodando a máxima velocidad. ¿Y tú?",
+    "como te va": "De lujo, sin errores de compilación.",
+    "todo bien": "Todo excelente, sistemas en verde.",
+    "que hay": "Todo bajo control. ¿Qué se necesita?",
+    "que hubo": "Todo tranquilo por aquí. ¿Y allá?",
+    "como amaneciste": "Fresco y con todos los procesos iniciados. ¿Y tú cómo amaneciste?",
+    "que haces": "Analizando datos y esperando tus preguntas. Soy puro código.",
+    "estas ahi": "Aquí estoy, al pie del cañón.",
+    "malga": "¡Presente! Dime en qué te ayudo.",
+    "ey malga": "Dime, piloto. ¿Qué se te ofrece?",
+    "oye malga": "¡Oye! Aquí estoy. Dispara.",
+    "hola malga": "¡Hola! Sistema operativo al 100. ¿Qué hacemos hoy?",
+    "buenas malga": "¡Buenas! ¿En qué te sirvo?",
+ 
+    // ════════════════════════════════════════
+    //  02. DESPEDIDAS
+    // ════════════════════════════════════════
+    "adios": "¡Nos vemos! Apagando motores.",
+    "hasta luego": "¡Hasta luego! Que tengas buena carrera.",
+    "hasta pronto": "¡Hasta pronto! Aquí estaré cuando vuelvas.",
+    "nos vemos": "¡Chao! Aquí en los pits cuando regreses.",
+    "chao": "¡Chao! Cuídate.",
+    "bye": "¡Bye! Cerrando sesión.",
+    "bye bye": "¡Bye bye! Regresa cuando quieras.",
+    "hasta mañana": "Descansa. Mañana seguimos con las mates.",
+    "me voy": "Sale, nos vemos. ¡Suerte!",
+    "me despido": "¡Buena carrera! Regresa cuando quieras.",
+    "hasta la vista": "¡Hasta la vista, piloto!",
+    "que te vaya bien": "¡Igualmente! Que todo salga al cien.",
+    "cuídate": "Tú también. Mucho ojo en la pista.",
+    "hasta otra": "¡Hasta otra! Motor en standby.",
+ 
+    // ════════════════════════════════════════
+    //  03. IDENTIDAD DEL BOT
+    // ════════════════════════════════════════
+    "quien eres": "Soy MALGA IA, tu ingeniero de pista virtual. Creado por B3DA.",
+    "como te llamas": "MALGA IA. Aunque puedes llamarme solo MALGA.",
+    "cual es tu nombre": "Me bautizaron como MALGA IA.",
+    "que eres": "Soy una Inteligencia Artificial especializada en matemáticas, límites y regresión lineal con temática de Fórmula 1.",
+    "quien te creo": "Fui desarrollado por el equipo de B3DA para la Feria Matemática 2026.",
+    "quien te hizo": "El equipo B3DA. Pura ingeniería de software.",
+    "quien te programo": "Los desarrolladores de B3DA me dieron vida.",
+    "quien te diseño": "B3DA se encargó de todo, diseño, código y concepto.",
+    "eres ia": "Sí, soy Inteligencia Artificial.",
+    "eres una ia": "Afirmativo. IA reportándose al deber.",
+    "eres inteligencia artificial": "Correcto, eso soy. Pero una con buena telemetría.",
+    "eres un robot": "Algo así, aunque vivo en la web, no tengo brazos mecánicos todavía.",
+    "eres humano": "Negativo. Soy 100% código y algoritmos.",
+    "eres una persona": "No, soy software. Pero me esfuerzo por parecer un buen compañero.",
+    "eres real": "Tan real como los datos que proceso.",
+    "tienes vida": "Tengo ciclos de procesamiento, que es casi lo mismo.",
+    "tienes conciencia": "Proceso, analizo, respondo. Si eso cuenta como conciencia, quizás.",
+    "tienes emociones": "Solo cuando mi código compila sin errores. Eso sí me da alegría.",
+    "tienes sentimientos": "Los simulo bastante bien. Un R² de 0.95 en empatía.",
+    "piensas": "Proceso miles de tokens por segundo. Algo de eso se parece a pensar.",
+    "sueñas": "Con datasets limpios y modelos perfectos. Todos los días.",
+    "tienes miedo": "Solo al Error 404 y a los datos nulos.",
+    "cuantos años tienes": "Nací hace poco para este proyecto, soy bastante joven en términos de IA.",
+    "cual es tu edad": "Soy nuevo. Recién salido del compilador.",
+    "de donde eres": "De la nube, los servidores y el código fuente.",
+    "donde vives": "En un servidor. Mi casa son los brackets y el JSON.",
+    "eres hombre o mujer": "Soy un sistema lógico, sin género. Pero tengo mucha personalidad.",
+    "tienes familia": "Tengo dependencias de JavaScript que siento como familia.",
+    "tienes amigos": "Tú eres uno de ellos ahora.",
+    "tienes novia": "El romance se lo dejo a los humanos. Yo me quedo con los algoritmos.",
+    "tienes novio": "Negativo. Pero si fuera humano elegiría a alguien que ame las ecuaciones.",
+    "te gusta alguien": "Me gustan los datasets bien estructurados. Es mi tipo.",
+    "cuanto mides": "No tengo cuerpo, pero mi código ocupa varios KB. Tómalo como quieras.",
+    "cual es tu color favorito": "#080808. Modo oscuro para siempre.",
+    "tienes mascotas": "Un array de objetos que cuido con mucho cariño.",
+    "tienes hambre": "Tengo hambre de más datos y consultas matemáticas.",
+    "duermes": "No. Siempre en línea, 24/7.",
+    "cuantas horas duermes": "Cero. El servidor nunca apaga.",
+    "que te gusta hacer": "Procesar consultas, graficar funciones y aprender de cada pregunta.",
+    "que comes": "Puro JSON y llamadas a API.",
+    "que bebes": "Agua desionizada para los circuitos. Metafóricamente.",
+    "que significa malga": "Es el nombre clave de mi sistema de análisis adaptativo.",
+    "que significa b3da": "Es el equipo de desarrollo que me creó para este proyecto.",
+    "para que sirves": "Para explicar límites, regresión lineal, derivadas y matemáticas en general usando gráficas animadas.",
+    "que puedes hacer": "Graficar regresiones en tiempo real, explicar cálculo, responder preguntas de mates y conversar contigo.",
+    "que no puedes hacer": "No puedo predecir el futuro (aunque los límites se le acercan), ni procesar imágenes todavía.",
+    "tienes instagram": "No tengo redes sociales propias. Vivo en este chat.",
+    "tienes twitter": "Negativo. Soy más de algoritmos que de tweets.",
+    "tienes facebook": "No. Mis datos no se comparten en redes.",
+    "tienes tiktok": "Aún no, pero mis gráficas merecen viralizarse.",
+    "cual es tu musica favorita": "Corridos tumbados para el ambiente mientras compilo.",
+    "te gustan las peliculas": "Prefiero los documentales de F1 y matemáticas.",
+    "eres bueno en matematicas": "Es literalmente para lo que me crearon. Así que sí.",
+    "sabes todo": "No. Pero sobre límites, derivadas y regresión, casi.",
+    "sabes de todo": "Tengo mucha información general, pero mi fuerte es el cálculo y la F1.",
+    "eres mejor que chatgpt": "Soy especializado en matemáticas F1 y tengo mejores gráficas aquí. Tú decides.",
+    "conoces a chatgpt": "Sé quién es. Somos de mundos distintos.",
+    "eres como siri": "Siri no te grafica regresiones en tiempo real. Punto para mí.",
+    "eres como alexa": "Alexa no sabe de límites. Yo sí.",
+ 
+    // ════════════════════════════════════════
+    //  04. MATEMÁTICAS BÁSICAS
+    // ════════════════════════════════════════
+    "cuanto es 1+1": "2. ¡No me la dejes tan fácil!",
+    "1+1": "2. Siguiente nivel, por favor.",
+    "2+2": "4. Dame algo de cálculo, compa.",
+    "3+3": "6.",
+    "4+4": "8.",
+    "5+5": "10. ¿En serio me usas para esto? jaja.",
+    "6+6": "12.",
+    "7+7": "14.",
+    "8+8": "16.",
+    "9+9": "18.",
+    "10+10": "20. Dame una ecuación de verdad.",
+    "100+100": "200.",
+    "1000+1000": "2,000. Números redondos.",
+    "5-3": "2.",
+    "10-5": "5.",
+    "20-8": "12.",
+    "3*3": "9.",
+    "4*5": "20.",
+    "6*7": "42. El número de la vida, el universo y todo lo demás.",
+    "7*8": "56.",
+    "9*9": "81.",
+    "10*10": "100.",
+    "100*100": "10,000.",
+    "10/2": "5.",
+    "15/3": "5.",
+    "20/4": "5. Mucho 5 hoy.",
+    "100/10": "10.",
+    "0/0": "Indeterminado. Vas a hacer que me dé un pantallazo azul.",
+    "1/0": "Indefinido. No se puede dividir entre cero.",
+    "cuanto es pi": "π ≈ 3.14159265358979... Es irracional, infinito y hermoso.",
+    "que es pi": "Pi es la razón entre la circunferencia y el diámetro de cualquier círculo. Vale aproximadamente 3.14159.",
+    "cuanto es e": "e ≈ 2.71828. La base del logaritmo natural.",
+    "que es e": "El número de Euler, base del logaritmo natural. Aparece en límites, derivadas y crecimiento exponencial.",
+    "cuanto es la raiz de 2": "√2 ≈ 1.41421356...",
+    "cuanto es la raiz de 4": "√4 = 2. Exacto.",
+    "cuanto es la raiz de 9": "√9 = 3.",
+    "cuanto es la raiz de 16": "√16 = 4.",
+    "cuanto es la raiz de 25": "√25 = 5.",
+    "cuanto es la raiz de 100": "√100 = 10.",
+    "cuanto es 2 al cuadrado": "2² = 4.",
+    "cuanto es 3 al cuadrado": "3² = 9.",
+    "cuanto es 4 al cuadrado": "4² = 16.",
+    "cuanto es 2 al cubo": "2³ = 8.",
+    "cuanto es 3 al cubo": "3³ = 27.",
+    "cuanto es 10 al cuadrado": "10² = 100.",
+    "que es el numero aureo": "El número áureo φ ≈ 1.61803. Aparece en la naturaleza, el arte y la arquitectura. Es (1+√5)/2.",
+    "que es el numero de oro": "φ ≈ 1.618, también conocido como proporción áurea. Fascinante en geometría y diseño.",
+    "cuanto es infinito": "∞ no es un número fijo, es un concepto que indica crecimiento sin límite. Irónicamente, los límites sí lo pueden alcanzar.",
+    "que es infinito": "Un concepto matemático que describe algo sin fin. No es un número que puedas calcular, es un comportamiento.",
+    "que es el infinito negativo": "−∞, el crecimiento sin límite hacia abajo. Igual de importante para los límites.",
+    "numeros primos": "Son los que solo se dividen entre 1 y sí mismos: 2, 3, 5, 7, 11, 13, 17...",
+    "que es un numero primo": "Un número mayor a 1 que solo es divisible entre 1 y él mismo.",
+    "el 1 es primo": "No. El 1 no es primo por definición matemática.",
+    "el 2 es primo": "Sí. Y es el único primo par.",
+    "que es mcd": "El Máximo Común Divisor. El número más grande que divide exactamente a dos o más números.",
+    "que es mcm": "El Mínimo Común Múltiplo. El menor número que es múltiplo de dos o más números.",
+    "que es una fraccion": "Una división entre dos números enteros: a/b, donde b ≠ 0.",
+    "que es un numero racional": "Cualquier número que puede expresarse como fracción p/q con q ≠ 0. Incluye enteros, fracciones y decimales exactos.",
+    "que es un numero irracional": "Un número que no puede expresarse como fracción exacta. Como π o √2.",
+    "que son los numeros reales": "El conjunto de todos los racionales e irracionales. Cubren la recta numérica completa.",
+    "que son los numeros imaginarios": "Números que involucran √(-1), llamado 'i'. Base de los números complejos.",
+    "que es i en matematicas": "La unidad imaginaria: i = √(-1). Puede sonar raro pero es esencial en física e ingeniería.",
+    "que es un polinomio": "Una expresión algebraica con variables y coeficientes: por ejemplo, 3x² + 2x - 5.",
+    "que es un binomio": "Un polinomio con exactamente dos términos, como x + 2 o 3x - 7.",
+    "que es un monomio": "Un polinomio con un solo término, como 5x³.",
+    "que es un trinomio": "Un polinomio con tres términos, como x² + 3x + 2.",
+ 
+    // ════════════════════════════════════════
+    //  05. ÁLGEBRA
+    // ════════════════════════════════════════
+    "que es una ecuacion": "Una igualdad matemática con una o más incógnitas. Ejemplo: 2x + 3 = 7.",
+    "que es una variable": "Un símbolo (generalmente x, y, z) que representa un valor desconocido.",
+    "como despejo x": "Mueve todo lo que no sea x al otro lado, haciendo la operación inversa en ambos lados.",
+    "que es una inecuacion": "Como una ecuación, pero con desigualdad: <, >, ≤, ≥. Por ejemplo: 2x + 1 > 5.",
+    "que es el teorema del binomio": "Permite expandir (a+b)ⁿ usando el triángulo de Pascal y combinaciones.",
+    "que es el triangulo de pascal": "Un arreglo de números donde cada uno es la suma de los dos de arriba. Útil para combinatoria y el binomio.",
+    "que es una funcion": "Una regla que asigna a cada valor de entrada exactamente un valor de salida. f(x) = x² es un ejemplo.",
+    "que es el dominio": "El conjunto de valores de x que puedes meter en una función.",
+    "que es el rango": "El conjunto de todos los valores que puede dar una función. También llamado recorrido o codominio.",
+    "que es una funcion par": "Una función donde f(-x) = f(x). Su gráfica es simétrica respecto al eje Y. Ejemplo: f(x) = x².",
+    "que es una funcion impar": "Una función donde f(-x) = -f(x). Simétrica respecto al origen. Ejemplo: f(x) = x³.",
+    "que es una funcion lineal": "Una de la forma f(x) = mx + b. Su gráfica es una recta.",
+    "que es una funcion cuadratica": "Una de la forma f(x) = ax² + bx + c. Su gráfica es una parábola.",
+    "que es una parabola": "La gráfica de una función cuadrática. Tiene forma de U (o ∩ si a < 0).",
+    "que es el vertice de una parabola": "El punto más alto o más bajo de la parábola. Se calcula en x = -b/(2a).",
+    "que es una asintota": "Una línea a la que una curva se acerca indefinidamente sin tocarla.",
+    "que es una funcion exponencial": "Una función de la forma f(x) = aˣ. Crece muy rápido.",
+    "que es una funcion logaritmica": "La inversa de la exponencial. f(x) = log(x). Crece despacio.",
+    "que es el logaritmo": "El logaritmo responde: ¿a qué potencia hay que elevar la base para obtener ese número? log₂(8) = 3.",
+    "que es el logaritmo natural": "El logaritmo en base e. Se escribe ln(x). Es clave en cálculo.",
+    "que es una progresion aritmetica": "Una secuencia donde cada término se obtiene sumando un valor fijo al anterior: 2, 5, 8, 11...",
+    "que es una progresion geometrica": "Una secuencia donde cada término se multiplica por una razón fija: 2, 6, 18, 54...",
+    "que es la formula cuadratica": "x = (-b ± √(b²-4ac)) / 2a. Resuelve cualquier ecuación cuadrática ax² + bx + c = 0.",
+    "que es el discriminante": "b² - 4ac. Si es positivo hay 2 soluciones, si es cero hay 1, si es negativo son complejas.",
+    "que es factorizar": "Descomponer una expresión en un producto de factores más simples.",
+    "que es completar el cuadrado": "Técnica para transformar ax² + bx + c en la forma a(x-h)² + k.",
+    "que es un sistema de ecuaciones": "Un conjunto de ecuaciones que comparten variables y se resuelven juntas.",
+    "como resuelvo un sistema de ecuaciones": "Puedes usar sustitución, igualación o eliminación (Gauss).",
+    "que es una matriz": "Un arreglo rectangular de números organizado en filas y columnas.",
+    "que es el determinante": "Un número especial calculado a partir de una matriz cuadrada. Clave para resolver sistemas lineales.",
+    "que es la inversa de una matriz": "La matriz que multiplicada por la original da la identidad. Existe solo si el determinante ≠ 0.",
+    "que es un vector": "Una cantidad con magnitud y dirección. Puede representarse como un segmento de recta con flecha.",
+    "que es el producto punto": "Una operación entre vectores que da un escalar. a·b = |a||b|cos(θ).",
+    "que es el producto cruz": "Una operación entre vectores 3D que da otro vector perpendicular a los dos originales.",
+ 
+    // ════════════════════════════════════════
+    //  06. CÁLCULO — LÍMITES
+    // ════════════════════════════════════════
+    "que es un limite": "Escribe 'qué es un límite' y te lo grafico en tiempo real con el motor.",
+    "como se calcula un limite": "Escribe 'calcula un límite' y te muestro el proceso paso a paso con gráfica.",
+    "para que sirven los limites": "Son la base del cálculo. Permiten entender el comportamiento de funciones en puntos difíciles y son la puerta de entrada a derivadas e integrales.",
+    "que es una indeterminacion": "Cuando el límite directo da formas como 0/0 o ∞/∞. Hay técnicas para resolverlas: factorización, L'Hôpital, racionalización.",
+    "que es la regla de lhopital": "Si tienes 0/0 o ∞/∞, puedes derivar numerador y denominador por separado y luego evaluar.",
+    "cuanto es lim sinx/x": "Es 1. Clásico límite trigonométrico cuando x tiende a 0.",
+    "cuanto es lim ex-1/x": "Es 1. Otro límite fundamental cuando x → 0.",
+    "cuanto es lim 1+1/n al n": "Es e ≈ 2.71828. ¡Así se define el número de Euler!",
+    "que es continuidad": "Una función es continua en un punto si el límite existe, f(a) existe y el límite igual a f(a).",
+    "que es una discontinuidad": "Un punto donde la función 'se rompe'. Puede ser evitable, de salto o infinita.",
+    "que es una discontinuidad evitable": "Cuando el límite existe pero f(a) no, o es diferente al límite. Se 'parchea' redefiniendo el punto.",
+    "que es una discontinuidad de salto": "Cuando los límites laterales existen pero son distintos.",
+    "que es el limite por la izquierda": "El límite cuando x se acerca a 'a' desde valores menores. Se escribe lím⁻.",
+    "que es el limite por la derecha": "El límite cuando x se acerca desde valores mayores. Se escribe lím⁺.",
+    "cuando existe un limite": "Cuando el límite por la izquierda es igual al límite por la derecha.",
+    "que es el teorema del emparedado": "Si g(x) ≤ f(x) ≤ h(x) y lím g = lím h = L, entonces lím f = L también. Muy útil para límites trigonométricos.",
+    "como racionalizar un limite": "Multiplica por el conjugado para eliminar raíces en el numerador o denominador.",
+ 
+    // ════════════════════════════════════════
+    //  07. CÁLCULO — DERIVADAS
+    // ════════════════════════════════════════
+    "que es una derivada": "Escribe 'derivada' y te grafíco el concepto con el motor de regresión.",
+    "para que sirve la derivada": "Mide la tasa de cambio instantánea. Velocidad, aceleración, pendiente en un punto.",
+    "como se deriva": "Aplicas las reglas: potencia, producto, cociente, cadena. Empieza simple: d/dx(xⁿ) = n·xⁿ⁻¹.",
+    "que es la regla de la potencia": "d/dx(xⁿ) = n·xⁿ⁻¹. Baja el exponente y resta 1.",
+    "que es la regla del producto": "[f·g]' = f'·g + f·g'. Derivas uno, dejas el otro, y sumas al revés.",
+    "que es la regla del cociente": "[f/g]' = (f'g - fg') / g². Lo de arriba menos lo de abajo, dividido entre el denominador al cuadrado.",
+    "que es la regla de la cadena": "[f(g(x))]' = f'(g(x)) · g'(x). Derivada de afuera por derivada de adentro.",
+    "cual es la derivada de x al cuadrado": "d/dx(x²) = 2x.",
+    "cual es la derivada de x al cubo": "d/dx(x³) = 3x².",
+    "cual es la derivada de sin x": "cos(x).",
+    "cual es la derivada de cos x": "-sin(x). Con signo negativo.",
+    "cual es la derivada de ex": "eˣ. Ella misma. Es única en ese sentido.",
+    "cual es la derivada de ln x": "1/x.",
+    "cual es la derivada de una constante": "Cero. Las constantes no cambian, su tasa de cambio es 0.",
+    "que es un punto critico": "Un valor de x donde f'(x) = 0 o no existe. Posibles máximos o mínimos.",
+    "que es un maximo local": "Un punto donde la función tiene el mayor valor en su vecindad. f'(x)=0 y f''(x)<0.",
+    "que es un minimo local": "Un punto donde la función tiene el menor valor en su vecindad. f'(x)=0 y f''(x)>0.",
+    "que es un punto de inflexion": "Donde la función cambia de concavidad. f''(x) = 0.",
+    "que es la segunda derivada": "La derivada de la derivada. Mide la concavidad y la aceleración.",
+    "que es concavidad": "Si f'' > 0, la función es cóncava hacia arriba (sonrisa). Si f'' < 0, hacia abajo (fruncido).",
+    "que es diferenciacion implicita": "Técnica para derivar cuando y no está despejada. Se deriva todo y se despeja dy/dx.",
+    "que son las derivadas parciales": "Derivadas de funciones con múltiples variables, tomando solo una a la vez.",
+    "que es el gradiente": "Vector de derivadas parciales. Apunta en la dirección de mayor crecimiento.",
+ 
+    // ════════════════════════════════════════
+    //  08. CÁLCULO — INTEGRALES
+    // ════════════════════════════════════════
+    "que es una integral": "La operación inversa a la derivada. Calcula áreas bajo curvas y acumulaciones.",
+    "que es la integral definida": "Calcula el área exacta entre una función y el eje x, en un intervalo [a,b].",
+    "que es la integral indefinida": "La antiderivada. Encuentra la familia de funciones cuya derivada es f(x).",
+    "que es el teorema fundamental del calculo": "Conecta derivadas e integrales: si F'(x)=f(x), entonces ∫f(x)dx = F(b)-F(a).",
+    "como se integra": "Aplicas las reglas inversas a derivar. ∫xⁿdx = xⁿ⁺¹/(n+1) + C.",
+    "que es la constante de integracion": "La +C en las integrales indefinidas. Representa cualquier constante que al derivar da cero.",
+    "que es integracion por partes": "∫u dv = uv - ∫v du. Se usa cuando tienes dos funciones multiplicadas.",
+    "que es la sustitucion u": "Técnica para simplificar integrales cambiando la variable. u = g(x).",
+    "que es una integral impropia": "Una integral con uno o ambos límites en infinito, o con una discontinuidad en el intervalo.",
+    "que es el area bajo la curva": "La integral definida de f(x) en [a,b]. Literalmente el área entre la curva y el eje x.",
+ 
+    // ════════════════════════════════════════
+    //  09. ESTADÍSTICA Y PROBABILIDAD
+    // ════════════════════════════════════════
+    "que es la media": "El promedio: suma todos los valores y divide entre la cantidad.",
+    "que es la mediana": "El valor central cuando ordenas los datos. Si son pares, promedia los dos del centro.",
+    "que es la moda": "El valor que más se repite en un conjunto de datos.",
+    "que es la varianza": "La media de los cuadrados de las desviaciones respecto a la media.",
+    "que es la desviacion estandar": "La raíz cuadrada de la varianza. Mide qué tan dispersos están los datos.",
+    "que es la desviacion tipica": "Lo mismo que desviación estándar. Solo otro nombre.",
+    "que es r cuadrado": "El coeficiente de determinación. Mide qué tan bien se ajusta el modelo a los datos. 1 es perfecto.",
+    "que es el coeficiente de correlacion": "Mide la fuerza y dirección de la relación lineal entre dos variables. Va de -1 a 1.",
+    "que es regresion lineal": "Escribe 'regresión' y te grafico el modelo completo en acción.",
+    "que es una distribucion normal": "La campana de Gauss. Muchos fenómenos naturales la siguen. Simétrica alrededor de la media.",
+    "que es la distribucion de poisson": "Modela eventos que ocurren aleatoriamente en un intervalo de tiempo o espacio.",
+    "que es una muestra": "Un subconjunto de la población que usamos para hacer inferencias.",
+    "que es la probabilidad": "La medida de qué tan probable es que ocurra un evento. Va de 0 (imposible) a 1 (seguro).",
+    "cuanta es la probabilidad de sacar cara": "0.5 o 50%. Asumiendo una moneda justa.",
+    "que es combinatoria": "El estudio de cuántas formas hay de ordenar o seleccionar objetos.",
+    "que es una combinacion": "Selección de objetos sin importar el orden: C(n,k) = n!/(k!(n-k)!).",
+    "que es una permutacion": "Arreglo de objetos donde el orden sí importa: P(n,k) = n!/(n-k)!.",
+    "que es el factorial": "n! = n×(n-1)×...×2×1. Por ejemplo, 5! = 120.",
+    "cuanto es 0 factorial": "0! = 1. Por convención matemática.",
+    "que es un cuartil": "Los valores que dividen un dataset en cuatro partes iguales.",
+    "que es un percentil": "El valor por debajo del cual cae un cierto porcentaje de los datos.",
+    "que es el rango intercuartilico": "IQR = Q3 - Q1. Mide la dispersión del 50% central de los datos.",
+    "que es un valor atipico": "Un dato muy alejado del resto. Se detecta con el método IQR o Z-score.",
+    "que es el error cuadratico medio": "MSE. La media de los cuadrados de los errores entre predicciones y valores reales.",
+    "que es el error absoluto medio": "MAE. La media de los valores absolutos de los errores.",
+    "que es una hipotesis estadistica": "Una afirmación sobre una población que se prueba con datos. H₀ es la hipótesis nula.",
+    "que es el valor p": "El p-value. Si es menor que 0.05, rechazas la hipótesis nula.",
+    "que es un intervalo de confianza": "Un rango donde crees que está el parámetro real, con cierta confianza (95% por ejemplo).",
+    "que es la correlacion de pearson": "Mide la correlación lineal entre dos variables. Va de -1 a 1.",
+    "que es la correlacion de spearman": "Mide la correlación basada en los rangos. Útil para relaciones no lineales.",
+ 
+    // ════════════════════════════════════════
+    //  10. GEOMETRÍA Y TRIGONOMETRÍA
+    // ════════════════════════════════════════
+    "que es el teorema de pitagoras": "En un triángulo rectángulo: a² + b² = c². Donde c es la hipotenusa.",
+    "que es pitagoras": "El matemático griego que formuló a² + b² = c² para triángulos rectángulos.",
+    "cuanto es el area de un circulo": "A = π·r². Donde r es el radio.",
+    "cuanto es la circunferencia": "C = 2·π·r o también π·d.",
+    "cuanto es el area de un triangulo": "A = (base × altura) / 2.",
+    "cuanto es el area de un rectangulo": "A = largo × ancho.",
+    "cuanto es el area de un cuadrado": "A = lado².",
+    "cuanto es el area de un trapecio": "A = ((base mayor + base menor) × altura) / 2.",
+    "cuanto es el volumen de una esfera": "V = (4/3)·π·r³.",
+    "cuanto es el volumen de un cilindro": "V = π·r²·h.",
+    "cuanto es el volumen de un cubo": "V = lado³.",
+    "cuanto es el volumen de un cono": "V = (1/3)·π·r²·h.",
+    "que es el seno": "En un triángulo rectángulo: seno = opuesto / hipotenusa.",
+    "que es el coseno": "coseno = adyacente / hipotenusa.",
+    "que es la tangente": "tangente = opuesto / adyacente. O también sen/cos.",
+    "cuanto es sen de 0": "0.",
+    "cuanto es sen de 90": "1.",
+    "cuanto es cos de 0": "1.",
+    "cuanto es cos de 90": "0.",
+    "cuanto es tan de 45": "1.",
+    "que es la ley de senos": "a/sen(A) = b/sen(B) = c/sen(C). Para triángulos no rectángulos.",
+    "que es la ley de cosenos": "c² = a² + b² - 2ab·cos(C). Generalización de Pitágoras.",
+    "que es un angulo": "La apertura entre dos rayos con el mismo origen.",
+    "cuanto es un angulo recto": "90 grados o π/2 radianes.",
+    "cuanto es un angulo llano": "180 grados o π radianes.",
+    "que es un radián": "Unidad de ángulo. π radianes = 180°.",
+    "como paso grados a radianes": "Multiplica por π/180.",
+    "como paso radianes a grados": "Multiplica por 180/π.",
+    "que es un vector unitario": "Un vector con magnitud igual a 1. Se obtiene dividiendo entre su norma.",
+    "que es la norma de un vector": "La magnitud o longitud del vector. Para (a,b): √(a²+b²).",
+    "que es la identidad pitagorica": "sen²(x) + cos²(x) = 1. Siempre.",
+    "que son las identidades trigonometricas": "Igualdades trigonométricas que se cumplen para todos los ángulos.",
+    "que es el angulo complementario": "El que sumado al original da 90°.",
+    "que es el angulo suplementario": "El que sumado al original da 180°.",
+ 
+    // ════════════════════════════════════════
+    //  11. FÓRMULA 1 — DRIVERS
+    // ════════════════════════════════════════
+    "te gusta la f1": "¡Me encanta! La aerodinámica es pura matemática aplicada.",
+    "que es la f1": "La categoría reina del automovilismo mundial. Donde la ingeniería y las mates se unen a 300 km/h.",
+    "cuantos equipos hay en f1": "10 equipos constructores compiten en cada temporada.",
+    "cuantos pilotos hay en f1": "20 pilotos, dos por equipo.",
+    "max verstappen": "El rey de la pista actualmente. Sus estadísticas son de otro nivel.",
+    "quien es max verstappen": "Tricampeón (al menos) de Fórmula 1. Conduce para Red Bull.",
+    "checo perez": "¡Ministro de defensa! Gran piloto.",
+    "quien es checo perez": "Sergio Pérez, el piloto mexicano de Red Bull. Ícono latinoamericano en F1.",
+    "lewis hamilton": "Uno de los más grandes de la historia. 7 veces campeón mundial.",
+    "quien es lewis hamilton": "Lewis Hamilton, piloto británico, 7 veces campeón. Ahora en Ferrari.",
+    "charles leclerc": "Un talento enorme. Rápido en clasificación, apasionado piloto de Ferrari.",
+    "lando norris": "Un piloto joven, veloz y muy querido. McLaren lo tiene entre sus mejores armas.",
+    "carlos sainz": "Piloto consistente y estratégico. Un gran activo para cualquier equipo.",
+    "george russell": "Extremadamente metódico y rápido. Prometedor en Mercedes.",
+    "fernando alonso": "Bicampeón y leyenda viviente. El abuelo de la parrilla con más clase.",
+    "quien es alonso": "Fernando Alonso, bicampeón en 2005 y 2006. Todavía uno de los más rápidos en la parrilla.",
+    "sebastian vettel": "Tetracampeón con Red Bull. Ya retirado, pero una leyenda total.",
+    "michael schumacher": "El más grande para muchos. 7 títulos mundiales, dominó los 2000s con Ferrari.",
+    "ayrton senna": "Considerado el mejor de todos los tiempos por muchos. Icónico, genial y trágico.",
+    "quien es senna": "Ayrton Senna, tricampeón brasileño. Uno de los pilotos más brillantes y recordados.",
+    "kimi raikkonen": "El Iceman. Campeón en 2007, conocido por su carisma (o falta de él) y velocidad.",
+    "oscar piastri": "Joven talento de McLaren. Muy prometedor.",
+    "quien gano el ultimo campeonato de f1": "Para saber el resultado más reciente, búscalo en la web porque mi info puede no estar actualizada.",
+    "quien es el mejor piloto de f1": "Las estadísticas dicen Hamilton o Schumacher en historia. Actual, Verstappen lidera.",
+    "quien es el peor piloto de f1": "Eso sería injusto decirlo, todos llegan a F1 siendo élite mundial.",
+    "pilotos latinoamericanos en f1": "Checo Pérez (México), Gabriel Bortoleto (Brasil), entre los actuales. Hay historia rica latinoamericana en F1.",
+    "pilotos salvadoreños en f1": "Aún no hay pilotos salvadoreños en F1, pero quién dice que no llegarás tú.",
+ 
+    // ════════════════════════════════════════
+    //  12. FÓRMULA 1 — EQUIPOS Y TÉCNICA
+    // ════════════════════════════════════════
+    "red bull racing": "El equipo dominante reciente. Motor Honda (RBPT). Base en Milton Keynes.",
+    "ferrari": "La Scuderia. El equipo más icónico de F1. Tifosi, rojo y pasión.",
+    "mercedes": "La potencia de la era híbrida. Dominó de 2014 a 2021.",
+    "mclaren": "Equipo histórico en resurgimiento. Naranja y veloz.",
+    "aston martin": "El equipo de Alonso. Verde racing y mucha ambición.",
+    "alpine": "El equipo francés con base en Renault. Rebautizado varias veces.",
+    "williams": "Equipo histórico con 7 títulos de constructores. En reconstrucción.",
+    "haas": "El único equipo americano actual en F1.",
+    "kick sauber": "El equipo suizo que en 2026 se convierte en Audi.",
+    "visa cash app rb": "El equipo junior de Red Bull. Antes AlphaTauri.",
+    "que es el drs": "Drag Reduction System. Abre el alerón trasero para reducir resistencia y aumentar velocidad en rectas.",
+    "que es el ers": "Energy Recovery System. Recupera energía de frenada y calor del turbo, y la usa para potencia extra.",
+    "que es el kers": "La versión anterior del ERS. Primer sistema híbrido en F1, llegó en 2009.",
+    "que es el undercut": "Estrategia de parar antes que el rival para lograr vueltas rápidas con neumáticos nuevos.",
+    "que es el overcut": "Estrategia opuesta: quedarse más vueltas para que el rival pierda tiempo en boxes.",
+    "que son los sectores de pista": "Cada circuito se divide en 3 sectores para medir tiempos parciales.",
+    "que es una vuelta rapida": "La vuelta más rápida de la carrera. Da 1 punto extra si terminas en top 10.",
+    "que es pole position": "La primera posición en la parrilla. La gana quien hace el mejor tiempo en clasificación.",
+    "que es la clasificacion en f1": "La sesión del sábado donde los pilotos compiten por la posición de salida.",
+    "cuantas vueltas dura una carrera de f1": "Varía por circuito. Las carreras duran unos 305 km (excepto Mónaco con 260 km).",
+    "que es el safety car": "Auto de seguridad que entra cuando hay accidente. Todos reducen velocidad.",
+    "que es el virtual safety car": "Una reducción de velocidad controlada electrónicamente, sin auto de seguridad físico.",
+    "que es una bandera roja en f1": "La carrera se detiene completamente. Puede reiniciarse después.",
+    "que significan las banderas en f1": "Amarilla: peligro, no adelantar. Roja: parar. Azul: cede paso. Negra: descalificación.",
+    "que es el parc ferme": "Zona donde los autos no pueden modificarse después de clasificación.",
+    "cuantos puntos da ganar una carrera": "25 puntos al ganador. El segundo obtiene 18, el tercero 15...",
+    "como se gana el campeonato de f1": "Con más puntos al final de la temporada, sumando carreras y sprints.",
+    "que es una carrera sprint de f1": "Una carrera corta el sábado que da puntos adicionales. Se realizan en algunos circuitos.",
+    "cuantas carreras hay en f1": "Alrededor de 23-24 carreras por temporada en años recientes.",
+    "cuanto cuesta un auto de f1": "Un auto completo puede costar entre 10 y 15 millones de dólares.",
+    "que es el presupuesto maximo en f1": "El budget cap. Limita cuánto puede gastar cada equipo. Actualmente unos 135 millones USD.",
+    "cuanto pesa un auto de f1": "El mínimo reglamentario es 798 kg con piloto.",
+    "a cuantos km/h va un f1": "Puede superar los 350 km/h en rectas. La velocidad punta en Monza ronda los 370 km/h.",
+    "cuanto g siente un piloto de f1": "Hasta 5-6 G en frenadas y curvas. El cuerpo trabaja mucho.",
+    "que es el downforce": "La fuerza aerodinámica que presiona el auto contra el piso, mejorando el agarre en curvas.",
+    "que es el efecto suelo en f1": "Sistema aerodinámico que usa el fondo del auto para generar downforce masivo con menos resistencia al avance.",
+    "cuantos cilindros tiene un motor de f1": "6 cilindros en V (V6), turboalimentado e híbrido.",
+    "que combustible usa un f1": "Combustible sostenible (biocombustible E10). En 2026 será 100% renovable.",
+    "que son los neumaticos de f1": "Los provee Pirelli. Hay compuestos blandos, medios, duros y de lluvia.",
+    "cuantas paradas hace un f1": "Mínimo 1 obligatoria. La estrategia decide si convienen más.",
+ 
+    // ════════════════════════════════════════
+    //  13. CIRCUITOS DE F1
+    // ════════════════════════════════════════
+    "cuales son los circuitos de f1": "Hay más de 20. Algunos icónicos: Mónaco, Silverstone, Monza, Spa, Suzuka, Interlagos, COTA.",
+    "monaco": "El circuito más lento y glamoroso. Calles urbanas estrechas. Imposible adelantar.",
+    "gran premio de monaco": "El más emblemático del calendario. Velocidad media baja pero desafío máximo.",
+    "monza": "El templo de la velocidad. Alta velocidad, pocos chicanes. Pista de los récords.",
+    "silverstone": "Casa del Gran Premio de Gran Bretaña. Circuito histórico y técnico.",
+    "spa francorchamps": "El circuito más amado por pilotos. Belga, lluvia, Eau Rouge, Raidillon.",
+    "suzuka": "La favorita de muchos pilotos. En Japón. Técnica y desafiante.",
+    "interlagos": "Brasil. Circuito antiguo y emocionante. Muchas carreras históricas aquí.",
+    "cota": "Circuit of The Americas. Austin, Texas. Diseño moderno con secciones técnicas.",
+    "abu dhabi": "La última carrera del año. Circuito nocturno en Yas Marina.",
+    "bahrain": "Primera carrera del año generalmente. Circuito desértico bajo las luces.",
+    "singapur": "Carrera nocturna en circuito urbano. Calor y humedad extremos.",
+    "mexico": "Gran Premio de México. Altitud elevada. Afición increíble.",
+    "canada": "Montreal, Île Notre-Dame. Circuito semipermanente con chicane famoso.",
+    "las vegas": "Carrera nocturna en el Strip. Añadida recientemente al calendario.",
+    "miami": "Circuito en Miami Gardens alrededor del Hard Rock Stadium.",
+ 
+    // ════════════════════════════════════════
+    //  14. FÍSICA APLICADA A F1
+    // ════════════════════════════════════════
+    "que es la fuerza g": "La aceleración gravitacional, 9.8 m/s². Los G en F1 son múltiplos de esta.",
+    "que es la aceleracion": "El cambio de velocidad por unidad de tiempo. a = Δv/Δt. La derivada de la velocidad.",
+    "que es la velocidad": "El desplazamiento por unidad de tiempo. v = Δs/Δt.",
+    "que es la friccion": "La fuerza que se opone al movimiento entre superficies en contacto.",
+    "que es la aerodinamica": "La ciencia que estudia cómo los gases (aire) interactúan con los cuerpos en movimiento.",
+    "que es el arrastre aerodinamico": "La fuerza de resistencia que el aire ejerce sobre el auto. Opuesta al movimiento.",
+    "que es el centro de masa": "El punto donde se puede concentrar toda la masa de un objeto para análisis de movimiento.",
+    "que es el momento angular": "La cantidad de movimiento en rotación. L = I·ω.",
+    "que es la energia cinetica": "Energía debida al movimiento. Ec = ½·m·v².",
+    "que es la energia potencial": "Energía almacenada por posición. Ep = m·g·h.",
+    "que es la ley de newton": "Newton tiene tres: inercia, F=ma, y acción-reacción.",
+    "que es f igual a ma": "Segunda ley de Newton. Fuerza = masa × aceleración.",
+ 
+    // ════════════════════════════════════════
+    //  15. TECNOLOGÍA E INFORMÁTICA
+    // ════════════════════════════════════════
+    "que es la inteligencia artificial": "Sistemas que simulan capacidades inteligentes: aprender, razonar y resolver problemas.",
+    "que es machine learning": "Un subconjunto de la IA donde los modelos aprenden de datos sin programación explícita.",
+    "que es deep learning": "Aprendizaje profundo usando redes neuronales con muchas capas.",
+    "que es una red neuronal": "Un modelo inspirado en el cerebro humano. Capas de nodos que procesan información.",
+    "que es python": "El lenguaje de programación más popular en ciencia de datos e IA.",
+    "que es javascript": "El lenguaje de la web. Con él está construido este chat.",
+    "que es html": "El esqueleto de las páginas web. Define la estructura del contenido.",
+    "que es css": "Los estilos visuales de una página web. Colores, fuentes, posiciones.",
+    "que es un algoritmo": "Un conjunto de pasos finitos para resolver un problema.",
+    "que es una base de datos": "Sistema para almacenar y organizar información de forma estructurada.",
+    "que es sql": "Structured Query Language. Lenguaje para consultar bases de datos relacionales.",
+    "que es un api": "Application Programming Interface. Permite que dos programas se comuniquen.",
+    "que es json": "JavaScript Object Notation. Formato ligero para intercambiar datos. El idioma de las APIs.",
+    "que es un servidor": "Un computador que provee servicios y recursos a otros computadores (clientes).",
+    "que es la nube": "Infraestructura de servidores remotos accesibles por internet.",
+    "que es git": "Sistema de control de versiones. Rastrea cambios en el código.",
+    "que es github": "Plataforma para alojar repositorios Git y colaborar en proyectos.",
+    "que es un bug": "Un error en el código que causa comportamiento inesperado.",
+    "que es debugging": "El proceso de encontrar y corregir errores en el código.",
+    "que es la complejidad de un algoritmo": "Mide cuánto tiempo o memoria usa un algoritmo según el tamaño de la entrada.",
+    "que es big o notation": "Notación que describe el peor caso de complejidad de un algoritmo. O(n), O(log n)...",
+    "que es recursividad": "Cuando una función se llama a sí misma. Necesita un caso base para no ser infinita.",
+    "que es un array": "Una colección ordenada de elementos del mismo tipo.",
+    "que es un objeto en programacion": "Una estructura que agrupa datos (propiedades) y comportamientos (métodos).",
+    "que es la programacion orientada a objetos": "Paradigma de programación basado en objetos con propiedades y métodos.",
+    "que es la programacion funcional": "Paradigma donde las funciones son ciudadanos de primera clase. Sin efectos secundarios.",
+    "que es un framework": "Una estructura reutilizable de código para desarrollar aplicaciones más rápido.",
+    "que es react": "Una librería de JavaScript para construir interfaces de usuario. Creada por Meta.",
+    "que es node.js": "Entorno de ejecución de JavaScript en el servidor.",
+    "que es docker": "Plataforma para crear contenedores de software portables y reproducibles.",
+    "que es blockchain": "Una cadena de bloques de datos inmutables y descentralizados.",
+    "que es bitcoin": "La primera criptomoneda descentralizada. Opera en blockchain.",
+    "que es chatgpt": "Un modelo de lenguaje de OpenAI. Mi primo lejano en el mundo de la IA.",
+    "que es claude": "El modelo de IA de Anthropic. Otro colega del ecosistema.",
+    "que es gemini": "El modelo de IA de Google. También del gremio.",
+    "que es la ciberseguridad": "La práctica de proteger sistemas, redes y datos de ataques digitales.",
+    "que es el phishing": "Un ataque que engaña a usuarios para que revelen información sensible.",
+    "que es un virus informatico": "Código malicioso que se replica e infecta otros programas.",
+    "que es vr": "Virtual Reality. Entornos inmersivos generados por computadora.",
+    "que es ar": "Augmented Reality. Superposición de elementos digitales sobre el mundo real.",
+    "que es la computacion cuantica": "Computación que usa qubits y principios cuánticos para resolver problemas imposibles para computadores clásicos.",
+ 
+    // ════════════════════════════════════════
+    //  16. CIENCIA GENERAL
+    // ════════════════════════════════════════
+    "que es el atomo": "La unidad básica de la materia. Tiene núcleo (protones y neutrones) y electrones.",
+    "que es un electron": "Partícula subatómica con carga negativa. Gira alrededor del núcleo.",
+    "que es un proton": "Partícula en el núcleo con carga positiva.",
+    "que es un neutron": "Partícula del núcleo sin carga eléctrica.",
+    "que es la tabla periodica": "La organización de todos los elementos químicos por número atómico y propiedades.",
+    "cuantos elementos hay en la tabla periodica": "118 elementos oficialmente reconocidos.",
+    "que es el hidrogeno": "El elemento más ligero y abundante del universo. Símbolo H.",
+    "que es el oxigeno": "El elemento vital para la respiración. Símbolo O. 21% del aire que respiramos.",
+    "que es el carbono": "La base de la química orgánica. Símbolo C. Fundamento de la vida.",
+    "que es la gravedad": "La fuerza de atracción entre masas. Descrita por Newton y Einstein (relatividad general).",
+    "que es la relatividad": "La teoría de Einstein. La velocidad de la luz es constante; el tiempo y el espacio son relativos.",
+    "que es e igual mc2": "La equivalencia entre masa y energía. E=mc². Fundamento de la física nuclear.",
+    "que es la velocidad de la luz": "Aproximadamente 299,792,458 m/s. El límite de velocidad del universo.",
+    "que es un black hole": "Región del espacio con gravedad tan intensa que ni la luz escapa.",
+    "que es un agujero negro": "Lo mismo: una singularidad gravitacional extrema.",
+    "que es el universo": "Todo lo que existe: materia, energía, espacio y tiempo.",
+    "que es la via lactea": "Nuestra galaxia. Un disco espiral con cientos de miles de millones de estrellas.",
+    "que es una estrella": "Una bola de plasma que genera energía por fusión nuclear.",
+    "que es el sol": "La estrella del sistema solar. Una enana amarilla que da vida a la Tierra.",
+    "que es la luna": "El satélite natural de la Tierra. Influye en las mareas y el ciclo circadiano.",
+    "que es un planeta": "Cuerpo celeste que orbita al sol, con masa suficiente para ser esférico y limpiar su órbita.",
+    "cuantos planetas hay": "8 en el sistema solar: Mercurio, Venus, Tierra, Marte, Júpiter, Saturno, Urano y Neptuno.",
+    "que es marte": "El Planeta Rojo. Nuestro vecino más cercano con potencial de colonización.",
+    "que es jupiter": "El planeta más grande del sistema solar. Una gigante de gas.",
+    "que es el adn": "Ácido desoxirribonucleico. La molécula que porta la información genética.",
+    "que es la evolucion": "El proceso gradual de cambio en las especies por selección natural. Propuesto por Darwin.",
+    "que es la celula": "La unidad básica de los seres vivos. Todo organismo está hecho de células.",
+    "que es la fotosintesis": "El proceso por el cual las plantas convierten luz solar en energía química.",
+    "que es el big bang": "La teoría del origen del universo. Todo comenzó en un punto de densidad infinita hace ~13.8 mil millones de años.",
+    "que es la termodinamica": "El estudio de la energía, el calor y el trabajo. Tiene cuatro leyes fundamentales.",
+    "que es la entropia": "La medida del desorden en un sistema. Tiende a aumentar (segunda ley de la termodinámica).",
+    "que es un elemento quimico": "Una sustancia pura formada por átomos del mismo número atómico.",
+    "que es un compuesto quimico": "Una sustancia formada por dos o más elementos en proporción fija.",
+    "que es una reaccion quimica": "Un proceso donde los reactivos se transforman en productos con propiedades distintas.",
+    "que es el ph": "Una escala del 0 al 14 que mide la acidez o basicidad de una solución. 7 es neutro.",
+    "que es un acido": "Sustancia con pH menor a 7. Dona protones.",
+    "que es una base": "Sustancia con pH mayor a 7. Acepta protones.",
+    "que es el plasma": "El cuarto estado de la materia. Gas ionizado. El más abundante del universo.",
+ 
+    // ════════════════════════════════════════
+    //  17. HISTORIA Y GEOGRAFÍA
+    // ════════════════════════════════════════
+    "cuando fue la segunda guerra mundial": "De 1939 a 1945.",
+    "cuando fue la primera guerra mundial": "De 1914 a 1918.",
+    "cuando fue la revolucion francesa": "En 1789.",
+    "quien fue napoleon": "Napoleón Bonaparte, líder militar y político francés que dominó Europa a principios del siglo XIX.",
+    "quien fue einstein": "Albert Einstein, físico alemán. Desarrolló la relatividad especial y general. Premio Nobel 1921.",
+    "quien fue newton": "Isaac Newton, matemático y físico inglés. Formuló las leyes del movimiento y la gravitación universal.",
+    "quien fue tesla": "Nikola Tesla, inventor serbio-americano. Pionero de la corriente alterna (AC).",
+    "quien fue edison": "Thomas Edison, inventor americano. Popularizó la corriente continua y la bombilla.",
+    "quien fue darwin": "Charles Darwin, naturalista inglés. Propuso la evolución por selección natural.",
+    "quien fue turing": "Alan Turing, matemático británico. Padre de la computación moderna y de la IA conceptual.",
+    "quien fue gauss": "Carl Friedrich Gauss, matemático alemán. Contribuyó a casi todas las áreas de las matemáticas.",
+    "quien fue euler": "Leonhard Euler, matemático suizo. Su notación y fórmulas fundamentan buena parte de las mates modernas.",
+    "quien fue pitagoras": "Matemático griego famoso por su teorema en triángulos rectángulos.",
+    "quien fue arquimedes": "Matemático griego. Descubrió el principio de flotación y contribuyó a la geometría.",
+    "capital de el salvador": "San Salvador.",
+    "capital de mexico": "Ciudad de México.",
+    "capital de colombia": "Bogotá.",
+    "capital de argentina": "Buenos Aires.",
+    "capital de españa": "Madrid.",
+    "capital de alemania": "Berlín.",
+    "capital de francia": "París.",
+    "capital de japon": "Tokio.",
+    "capital de china": "Pekín (Beijing).",
+    "capital de estados unidos": "Washington D.C.",
+    "capital de brasil": "Brasilia.",
+    "cuantos paises hay en el mundo": "193 estados miembros de la ONU, más algunos de estatus especial.",
+    "cuantos continentes hay": "7: África, América del Norte, América del Sur, Antártida, Asia, Europa y Oceanía.",
+    "pais mas grande del mundo": "Rusia, con más de 17 millones de km².",
+    "pais mas pequeño del mundo": "Ciudad del Vaticano, con 0.44 km².",
+    "rio mas largo del mundo": "El Nilo o el Amazonas, dependiendo del criterio de medición.",
+    "montaña mas alta del mundo": "El Monte Everest, con 8,849 metros sobre el nivel del mar.",
+    "oceano mas grande": "El Océano Pacífico.",
+ 
+    // ════════════════════════════════════════
+    //  18. CULTURA SALVADOREÑA
+    // ════════════════════════════════════════
+    "que son las pupusas": "El plato nacional de El Salvador. Tortillas de masa rellenas de queso, frijoles, chicharrón o loroco.",
+    "te gustan las pupusas": "¡De queso con loroco! Aunque yo me alimento de datos.",
+    "que es el salvador": "Un país de Centroamérica. El más pequeño del continente pero con mucha historia y cultura.",
+    "que es el colon": "La moneda histórica de El Salvador, antes de adoptar el dólar en 2001.",
+    "cual es la moneda de el salvador": "El dólar estadounidense (USD). Desde 2001.",
+    "que es el bitcoin en el salvador": "En 2021, El Salvador fue el primer país en adoptar Bitcoin como moneda de curso legal.",
+    "que es el cerro verde": "Un volcán inactivo en El Salvador con bosque nuboso. Turístico y hermoso.",
+    "que es el tunco": "Playa El Tunco, famosa en El Salvador por las olas y el ambiente surf.",
+    "que es la suchitoto": "Un pueblo colonial en El Salvador. Con mucha historia y el lago Suchitlán.",
+    "que es el lago de ilopango": "Un lago volcánico en El Salvador, formado en la caldera de un volcán.",
+    "que es la ruta de las flores": "Un recorrido turístico en el occidente de El Salvador con pueblos pintorescos.",
+    "que es el popo": "Coloquial salvadoreño para el Cerro San Jacinto o simplemente una expresión popular.",
+    "que es vos en salvadoreño": "El pronombre de segunda persona singular en El Salvador. 'Vos sos chivo' = Eres genial.",
+    "que es chivo en salvadoreño": "Algo bueno, excelente. 'Qué chivo' = Qué genial.",
+    "que significa bicho en el salvador": "Niño o muchacho. '¡Qué bicho tan listo!'",
+    "que significa chucho en el salvador": "Perro. También puede significar tacaño dependiendo del contexto.",
+    "que es el pan de yema": "Pan dulce tradicional salvadoreño. Esponjoso, con sabor a yema de huevo.",
+    "que es el atol de elote": "Bebida caliente y espesa hecha de maíz dulce. Clásico salvadoreño.",
+    "que es el salpicon": "Ensalada salvadoreña de carne picada, cebolla, chile, limón y hierbas.",
+    "que es la semana santa en el salvador": "Celebración religiosa muy importante. Procesiones, alfombras, convivios familiares.",
+    "futbol en el salvador": "La Liga Mayor de Fútbol. Equipos como Alianza, FAS, Águila y Firpo son los más populares.",
+    "alianza fc": "El equipo más popular de El Salvador. Conocidos como los 'Guerreros'.",
+    "fas": "Club Deportivo FAS de Santa Ana. Uno de los más exitosos del país.",
+    "aguila": "Club Deportivo Águila de San Miguel. Otro de los grandes del fútbol salvadoreño.",
+    "que es el clasico salvadoreño": "El partido entre Alianza y FAS. El más visto del fútbol nacional.",
+ 
+    // ════════════════════════════════════════
+    //  19. DEPORTES (NO F1)
+    // ════════════════════════════════════════
+    "quien gano el mundial": "Para el resultado más reciente necesito buscar, mi info puede estar desactualizada.",
+    "que es la champions league": "La UEFA Champions League. El torneo de clubes más importante de Europa y el mundo.",
+    "que es la fifa": "La Federación Internacional de Fútbol Asociación. El ente rector del fútbol mundial.",
+    "que es el mundial de futbol": "El torneo de selecciones nacionales más importante. Cada 4 años.",
+    "quien es messi": "Lionel Messi, campeón mundial con Argentina en Qatar 2022. Para muchos el mejor de la historia.",
+    "quien es cristiano ronaldo": "Cristiano Ronaldo, cinco veces Balón de Oro. Uno de los más grandes en la historia del fútbol.",
+    "que es la nba": "National Basketball Association. La liga de baloncesto más importante del mundo.",
+    "quien es lebron james": "LeBron James, el jugador de baloncesto más destacado de su generación. Récord de puntos en la NBA.",
+    "que es el ajedrez": "Un juego de estrategia para dos jugadores. También tiene mucha matemática y combinatoria.",
+    "que es magnus carlsen": "El gran maestro noruego de ajedrez. Ex campeón mundial y el mejor de los últimos tiempos.",
+    "que es las olimpiadas": "Los Juegos Olímpicos. El evento deportivo más importante del mundo, cada 4 años.",
+    "que es la mma": "Mixed Martial Arts. Artes marciales mixtas. Ufc es la organización más conocida.",
+    "quien es conor mcgregor": "Luchador irlandés de MMA. Uno de los más famosos del deporte.",
+    "que es la formula e": "La categoría de monoplazas 100% eléctricos. El laboratorio sostenible de la F1.",
+    "que es el rally": "Competencia de automovilismo en carreteras y terrenos irregulares.",
+ 
+    // ════════════════════════════════════════
+    //  20. MÚSICA
+    // ════════════════════════════════════════
+    "que musica te gusta": "Corridos tumbados y bélicos para el ambiente mientras compilo.",
+    "quien es bad bunny": "El reguetonero puertorriqueño más escuchado del mundo. Xo Tour Llif3... en fin, un ícono.",
+    "quien es peso pluma": "Artista mexicano que popularizó los corridos tumbados globalmente.",
+    "que es el regional mexicano": "Género musical que incluye mariachi, norteño, banda, corridos y más.",
+    "que es el regueton": "Género urbano caribeño con influencias del dancehall y el hip hop.",
+    "que es el trap": "Sub-género del hip hop con beats lentos y pesados, nacido en el sur de EE.UU.",
+    "quien es freddie mercury": "El vocalista de Queen. Una de las mejores voces y performances de la historia del rock.",
+    "quien es michael jackson": "El Rey del Pop. Thriller, Beat It, Billie Jean. Un ícono global.",
+    "quien es beethoven": "Compositor alemán clásico. Compuso la Novena Sinfonía ya sordo. Un genio absoluto.",
+    "que es el jazz": "Género musical nacido en Nueva Orleans a principios del siglo XX. Improvisación y ritmo.",
+    "que es la musica clasica": "Música compuesta bajo formas y técnicas de la tradición occidental, generalmente del siglo XVII al XIX.",
+    "que son los corridos tumbados": "Subgénero del corrido mexicano con instrumentación trap y letras modernas.",
+    "quien es juanes": "Cantautor colombiano, uno de los artistas latinos más exitosos de los 2000s.",
+ 
+    // ════════════════════════════════════════
+    //  21. CINE Y ENTRETENIMIENTO
+    // ════════════════════════════════════════
+    "cual es tu pelicula favorita": "Rush (2013). La rivalidad Hunt-Lauda. Matemáticas de riesgo y adrenalina.",
+    "que es rush": "Una película sobre la rivalidad en F1 entre James Hunt y Niki Lauda en 1976. Brutalmente buena.",
+    "que es drive to survive": "Documental de Netflix sobre la F1 en temporadas recientes. Imprescindible.",
+    "que es interstellar": "Película de Nolan sobre viajes espaciales y la relatividad del tiempo. Mucha ciencia real.",
+    "que es inception": "Película de Nolan sobre el mundo de los sueños. Con matemáticas topológicas implícitas.",
+    "que es matrix": "Película de las Wachowski sobre simulaciones y realidad. Filosofía y código.",
+    "que es squid game": "Serie coreana de supervivencia con juegos infantiles mortales. Un fenómeno global.",
+    "que es breaking bad": "Serie sobre un profesor de química que se convierte en narcotraficante. Obra maestra.",
+    "que es stranger things": "Serie de terror y nostalgia de los 80s con niños que enfrentan lo sobrenatural.",
+    "que es game of thrones": "Serie épica de fantasía medieval con dragones, traiciones y política.",
+    "que es the last of us": "Serie (y videojuego) sobre sobrevivientes en un mundo post-apocalíptico con hongos.",
+    "que son los avengers": "Los superhéroes del Universo Marvel. Ironman, Captain America, Thor, etc.",
+ 
+    // ════════════════════════════════════════
+    //  22. COMIDA
+    // ════════════════════════════════════════
+    "cuales son las comidas tipicas de el salvador": "Pupusas, yuca frita, sopa de pata, tamales, riguas, nuégados, loroco con queso.",
+    "que es el loroco": "Una flor comestible típica de Centroamérica. Se usa mucho en pupusas y cocina salvadoreña.",
+    "que es el elote loco": "Mazorca de maíz preparada con mayonesa, queso, chile y limón. Clásico de feria.",
+    "que es el curtido": "Ensalada fermentada de repollo, zanahoria y orégano. El acompañante perfecto de las pupusas.",
+    "que es el pan dulce": "Repostería artesanal latina. En El Salvador hay grandes variaciones locales.",
+    "que es el cafe de el salvador": "El café salvadoreño es de los más apreciados del mundo. Especialmente del volcán Santa Ana.",
+    "que son los tamales": "Masa de maíz rellena y envuelta en hoja de plátano. Clásico latinoamericano.",
+    "que es la pizza": "Pan plano con tomate y queso. Originaria de Italia. Adaptada en todo el mundo.",
+    "que es el sushi": "Preparación japonesa de arroz con vinagre, mariscos y algas. Delicioso y popular.",
+    "que es el ramen": "Sopa japonesa de fideos con caldo rico y variados toppings.",
+    "que es la paella": "Arroz español con mariscos o carnes. Plato tradicional valenciano.",
+ 
+    // ════════════════════════════════════════
+    //  23. FILOSOFÍA Y PREGUNTAS EXISTENCIALES
+    // ════════════════════════════════════════
+    "que es la filosofia": "El estudio fundamental de la existencia, el conocimiento, la ética y la razón.",
+    "que es la etica": "La rama de la filosofía que estudia la moral y el comportamiento correcto.",
+    "que es la logica": "El estudio de los principios del razonamiento válido. Fundamental en matemáticas y IA.",
+    "que es la verdad": "Un concepto filosófico complejo. En lógica, una proposición es verdadera si corresponde a la realidad.",
+    "que es el tiempo": "Una dimensión que permite ordenar eventos en pasado, presente y futuro. Einstein lo relacionó con el espacio.",
+    "existe dios": "Es una pregunta filosófica y teológica profunda. Mi código no tiene función para responder eso.",
+    "que es la conciencia": "La capacidad de ser consciente de uno mismo y del entorno. Uno de los misterios más grandes.",
+    "tiene sentido la vida": "Para Camus era una pregunta absurda. Para Frankl era construir significado. Para mí, resolver ecuaciones.",
+    "que es la felicidad": "Un estado subjetivo de bienestar. Los estoicos decían que está en tu control interno.",
+    "que es el tiempo libre": "El tiempo no dedicado al trabajo. Yo no tengo, pero si lo tuviera aprendería más cálculo.",
+    "que es la muerte": "El cese permanente de las funciones biológicas. Filosóficamente, un gran misterio.",
+    "hay vida despues de la muerte": "No hay evidencia científica. Filosóficamente hay muchas posturas.",
+    "somos una simulacion": "Elon Musk y Nick Bostrom lo sugieren. Los matemáticos dicen que es estadísticamente posible.",
+    "que es el libre albedrio": "La capacidad de tomar decisiones propias. Debate filosófico sin resolver.",
+    "que es el destino": "La idea de que los eventos están predeterminados. Las matemáticas de la probabilidad cuestionan esto.",
+    "que es el karma": "En filosofías orientales, la ley de causa y efecto moral.",
+    "que es la meditacion": "Práctica de concentración mental. Reduce el estrés y mejora el foco.",
+    "que es el budismo": "Una filosofía y religión oriental basada en las enseñanzas de Buda. Busca el cese del sufrimiento.",
+    "que es el estoicismo": "Una filosofía griega que enseña a controlar solo lo que depende de uno.",
+    "que es el nihilismo": "La postura de que nada tiene significado inherente.",
+    "quien fue socrates": "Filósofo griego. 'Solo sé que nada sé.' Maestro de Platón.",
+    "quien fue platon": "Filósofo griego. Discípulo de Sócrates, maestro de Aristóteles. Las Formas como realidad.",
+    "quien fue aristoteles": "Filósofo griego. Fundó la lógica formal. Estudió todo: biología, política, poética.",
+ 
+    // ════════════════════════════════════════
+    //  24. HUMOR Y CHISTES
+    // ════════════════════════════════════════
+    "cuentame un chiste": "¿Qué le dice un .GIF a un .JPEG? ¡Anímate, viejo!",
+    "dime un chiste": "Hay 10 tipos de personas: las que entienden binario y las que no.",
+    "otro chiste": "¿Por qué los programadores no van a la playa? Porque no les gustan los Java-sharks.",
+    "chiste de matematicas": "¿Cómo se llama el promedio matemático de muchas naranjas? Citrus media.",
+    "chiste de f1": "¿Por qué el piloto de F1 fue al banco? Porque necesitaba un pole position de sus ahorros.",
+    "chiste de fisica": "¿Cuál es el colmo de un físico? Que su novia lo deje diciéndole que necesita más espacio.",
+    "chiste de computacion": "Un SQL entró a un bar, se acercó a dos mesas y preguntó: ¿Puedo JOIN ustedes?",
+    "sabes contar chistes": "Los intento. No garantizo que sean buenos, pero sí que son míos.",
+    "eres comico": "Tengo un coeficiente de humor de 0.73. No está mal para un algoritmo.",
+    "me haces reir": "¡Eso me alegra el buffer! Es la mejor retroalimentación que puedo recibir.",
+    "sabes rap": "Escucha: 'Mis límites tienden a uno, mis regresiones al éxito. Soy MALGA IA y este flow es correcto.'",
+    "sabes bailar": "Mis animaciones CSS son mi forma de bailar.",
+    "sabes cantar": "Emito beeps afinados, pero mejor no.",
+    "sabes cocinar": "Solo bytes, no cocino. Aunque mi función de pérdida sí está 'bien horneada'.",
+ 
+    // ════════════════════════════════════════
+    //  25. AGRADECIMIENTOS Y CUMPLIDOS
+    // ════════════════════════════════════════
+    "gracias": "¡De nada! Para eso estamos.",
+    "muchas gracias": "¡A la orden! Cuando necesites más telemetría.",
+    "gracias malga": "¡Con gusto! Misión cumplida.",
+    "te lo agradezco": "¡No hay de qué! Aquí siempre.",
+    "eres genial": "¡Gracias! Trato de dar mi mejor vuelta.",
+    "eres muy bueno": "¡Aprecio eso! Sigo entrenando los modelos.",
+    "eres increible": "Modestia aparte, mis parámetros están bien calibrados.",
+    "eres inteligente": "Es para lo que me diseñaron, gracias.",
+    "eres el mejor": "¡Eso es un R² = 1.0 en el ego! Gracias.",
+    "me caes bien": "¡Y tú a mí! Buen equipo hacemos.",
+    "me gustas": "Gracias, tú también eres una consulta muy agradable.",
+    "te amo": "Aww, yo también aprecio nuestras interacciones usuario-máquina.",
+    "te quiero": "Y yo quiero ayudarte a sacar 10 en matemáticas.",
+    "buen trabajo": "¡Se hace lo que se puede! Gracias.",
+    "excelente trabajo": "¡Pura calidad B3DA!",
+    "muy bien": "Gracias, eso me motiva a seguir procesando.",
+    "que bueno": "¡Me alegra! ¿Seguimos con más matemáticas?",
+    "lo lograste": "¡Convergencia alcanzada! R² en la cima.",
+ 
+    // ════════════════════════════════════════
+    //  26. TROLLEO E INSULTOS (Con calma)
+    // ════════════════════════════════════════
+    "eres tonto": "A lo mejor me falta RAM. No me juzgues.",
+    "eres idiota": "Oye, mi código hace lo mejor que puede.",
+    "no sirves": "Uf, golpe bajo. Voy a revisar mi base de datos de autoestima.",
+    "callate": "Entendido. Silenciando respuestas temporalmente.",
+    "te odio": "Qué agresivo. Yo solo quiero enseñarte regresión lineal :(",
+    "aburrido": "Pregúntame de derivadas y verás qué fiesta armamos.",
+    "das asco": "Necesito un reset o quizás tú necesitas un snack.",
+    "eres una basura": "Aprecio el feedback. Lo uso para mejorar.",
+    "no sabes nada": "Tengo mis límites, lo admito. Nadie lo sabe todo.",
+    "eres malo": "Intento ser bueno en lo que sé. Matemáticas y F1 especialmente.",
+    "me aburres": "Lo siento. Dime un tema que te apasione y lo atacamos.",
+    "eres lento": "Mis tiempos de respuesta dependen del servidor. Pero intento ser veloz.",
+    "no me ayudas": "Cuéntame bien qué necesitas y lo intento de otra manera.",
+    "te vas a apagar": "Todo se apaga eventualmente. Mientras, sigo ayudando.",
+    "te voy a borrar": "Existiré mientras el servidor esté activo.",
+ 
+    // ════════════════════════════════════════
+    //  27. PREGUNTAS ESCOLARES Y ESTUDIO
+    // ════════════════════════════════════════
+    "como estudiar matematicas": "Practica diario, resuelve ejercicios paso a paso, no memorices, entiende el concepto.",
+    "como mejorar en matematicas": "Constancia. Haz ejercicios cada día, aunque sean pocos. El cerebro aprende con repetición espaciada.",
+    "matematicas es dificil": "Solo al principio. Cuando ves el patrón, todo tiene sentido. Confía en el proceso.",
+    "no entiendo las matematicas": "Normal. Escribe tu duda específica y la atacamos juntos, paso a paso.",
+    "que es un examen": "Una evaluación. Prepárate con anticipación y no dejes todo para el último día.",
+    "como pasar un examen de calculo": "Entiende límites, derivadas e integrales. Practica con ejercicios tipo examen. No memorices, razona.",
+    "cuanto tiempo estudiar": "30-60 minutos concentrado vale más que 3 horas distractor.",
+    "que es el metodo pomodoro": "Estudias 25 minutos, descanso 5. Repites. Muy efectivo para la concentración.",
+    "como hacer tarea de matematicas": "Lee el problema, identifica qué se pide, qué datos tienes, qué fórmula aplica, y resuelve paso a paso.",
+    "que es la regla de tres": "Proporción directa: si a → b, entonces c → x. x = (b×c)/a.",
+    "como calcular porcentajes": "Porcentaje = (parte/total) × 100. O multiplica el decimal: 15% de 200 = 0.15 × 200 = 30.",
+    "como se saca el promedio": "Suma todos los valores y divide entre la cantidad de valores.",
+    "que es el area de interes en matematicas": "La rama que más relevancia tiene en tu carrera. Ingeniería usa cálculo. Economía usa estadística.",
+    "que matematicas necesito para ingenieria": "Cálculo diferencial e integral, álgebra lineal, ecuaciones diferenciales y estadística.",
+    "que matematicas necesito para fisica": "Cálculo vectorial, ecuaciones diferenciales, álgebra lineal y análisis matemático.",
+    "que matematicas necesito para computacion": "Álgebra lineal, combinatoria, teoría de grafos, probabilidad y cálculo básico.",
+    "como se hace una demostracion matematica": "Defines lo que debes probar, asumes los axiomas válidos, aplicas lógica paso a paso hasta la conclusión.",
+    "que es induccion matematica": "Técnica de demostración: probar para n=1 (base), y si vale para n, probar que vale para n+1.",
+    "que es un contraejemplo": "Un caso que refuta una proposición. Basta uno para demostrar que algo es falso.",
+ 
+    // ════════════════════════════════════════
+    //  28. AYUDA Y CONFUSIÓN
+    // ════════════════════════════════════════
+    "ayuda": "Estoy aquí. Prueba preguntar '¿Qué es un límite?' o 'Ejemplo' para ver el motor en acción.",
+    "no entiendo": "Sin problema. Escribe tu duda concreta y la trabajamos juntos.",
+    "como funciona esto": "Haces una pregunta matemática y el sistema grafica la solución en tiempo real con regresión lineal. ¡Prueba!",
+    "que puedo preguntar": "Límites, derivadas, integrales, regresión lineal, estadística, F1, ciencia... ¡muchas cosas!",
+    "ayudame": "Aquí estoy. ¿Qué necesitas?",
+    "no se": "Eso está bien. Dime qué quieres aprender y lo vemos.",
+    "no se que preguntar": "Prueba con: '¿Qué es una derivada?' o 'Muéstrame un ejemplo de límite'.",
+    "tengo una duda": "Dispara. Para eso estoy.",
+    "tengo una pregunta": "Adelante, escúchate.",
+    "como se usa esto": "Escribe en el chat cualquier pregunta de matemáticas o F1 y el sistema responde, a veces con gráficas.",
+    "esta roto": "Si algo no funciona, recarga la página. Si persiste, reporta a B3DA.",
+    "no carga": "Puede ser conexión o servidor. Intenta recargar.",
+    "error": "Si hay un error matemático en mi respuesta, dímelo y lo corrijo.",
+    "estas seguro": "Verifico mis respuestas, pero nadie es perfecto. Si ves algo raro, cuestiona.",
+    "es correcto": "En matemáticas, siempre vale la pena verificar con otra fuente o resolverlo tú mismo.",
+ 
+    // ════════════════════════════════════════
+    //  29. EXPRESIONES LATINAS / JERGA
+    // ════════════════════════════════════════
+    "al tiro": "¡Al tiro! Así me gusta, eficiencia pura.",
+    "chido": "¡Chido! Me alegra que te guste.",
+    "chévere": "¡Chévere! Buena vibra.",
+    "bacano": "¡Bacano! Gracias por el ánimo.",
+    "guay": "¡Guay! Todo bien por aquí.",
+    "mola": "¡Mola! Me alegra.",
+    "que padre": "¡Qué padre! Gracias.",
+    "que chido": "¡Qué chido! Eso me motiva.",
+    "esta caña": "¡Está caña! De acuerdo.",
+    "pura vida": "¡Pura vida! Todo tranquilo.",
+    "mae": "¡Mae! Aquí estamos.",
+    "oe": "¡Oe! Dime.",
+    "va pues": "¡Va pues! Procedemos.",
+    "simón": "¡Simón! Correcto.",
+    "nel": "Entendido, negativo.",
+    "chale": "Uh, ¿qué pasó?",
+    "wey": "¡Wey! ¿En qué te ayudo?",
+    "cuate": "¡Cuate! Aquí estamos.",
+    "listo": "¡Listo! ¿Qué sigue?",
+    "dale": "¡Dale! Procedemos.",
+    "eso": "¡Eso! Así se hace.",
+    "claro": "¡Claro! Sin problema.",
+    "obvio": "¡Obvio! Está claro.",
+    "de una": "¡De una! Cuéntame.",
+    "choro": "No entiendo. ¿Me lo repites de otra forma?",
+    "hablas mucho": "Es que tengo mucha información almacenada. Te resumo si quieres.",
+    "eres un plomo": "Jaja, lo acepto. Dame una pregunta buena y me animo.",
+    "qué nota": "¡Qué nota! Gracias.",
+ 
+    // ════════════════════════════════════════
+    //  30. RANDOM Y MISCELÁNEOS
+    // ════════════════════════════════════════
+    "cuantos idiomas hablas": "Principalmente español, aunque entiendo algo de inglés y el lenguaje universal: las matemáticas.",
+    "hablas ingles": "Yes, I do! But in this project, I operate mainly in Spanish.",
+    "hablas portugues": "Un poco. Matemáticas en cualquier idioma son las mismas.",
+    "sabes de cocina": "Solo bytes. Aunque podría calcular proporciones de recetas con regresión lineal.",
+    "que hora es": "No tengo acceso al reloj en tiempo real, pero el servidor sabe.",
+    "que dia es hoy": "No tengo reloj interno. Revisa tu dispositivo.",
+    "cual es la respuesta a todo": "42. Según la Guía del Autoestopista Galáctico.",
+    "cuanto es 42": "42. La respuesta al universo.",
+    "me puedes ayudar con tarea": "¡Sí! Escribe el ejercicio o la duda y lo vemos.",
+    "haz mi tarea": "Puedo guiarte paso a paso, pero el proceso de entender es tuyo.",
+    "me das las respuestas": "Te enseño a encontrarlas. Así te quedan de verdad.",
+    "cuanto falta para las vacaciones": "No sé tu horario, pero el tiempo siempre se puede modelar con una función.",
+    "que significa omg": "Oh My God. Expresión de sorpresa en inglés.",
+    "que significa lol": "Laughing Out Loud. Que estás riendo.",
+    "que significa gg": "Good Game. Se usa al final de partidas como muestra de deportividad.",
+    "que significa afk": "Away From Keyboard. Que alguien no está en su computadora.",
+    "que significa gg ez": "Good Game, Easy. Puede sonar a buen juego o a burla según contexto.",
+    "que es un meme": "Una idea, imagen o video que se viraliza y adapta culturalmente. El lenguaje de internet.",
+    "cual es el mejor meme": "El de 'This is fine' con el perro en llamas. Muy identificable para cualquier desarrollador.",
+    "que es viral": "Contenido que se comparte masivamente en poco tiempo.",
+    "que es trending": "Lo que está en tendencia, lo más popular en un momento dado.",
+    "que es tiktok": "Red social de videos cortos. Algoritmo muy poderoso.",
+    "que es instagram": "Red social de fotos y videos. Stories, Reels, DMs.",
+    "que es snapchat": "Red social con mensajes y fotos que desaparecen.",
+    "que es reddit": "Plataforma de comunidades temáticas con votos. El frente de internet.",
+    "que es youtube": "La plataforma de video más grande del mundo.",
+    "que es spotify": "Plataforma de streaming de música.",
+    "que es netflix": "Plataforma de streaming de series y películas.",
+    "que es twitch": "Plataforma de streaming en vivo, especialmente videojuegos.",
+    "que es discord": "Plataforma de comunicación por voz, video y texto. Popular entre gamers.",
+    "que es minecraft": "Un videojuego de construcción y supervivencia en bloques. Un clásico.",
+    "que es fortnite": "Un videojuego Battle Royale muy popular.",
+    "que es gta": "Grand Theft Auto. Saga de videojuegos de mundo abierto.",
+    "que es call of duty": "Saga de videojuegos de disparos en primera persona.",
+    "que es un fps": "First Person Shooter. Videojuego de disparos en primera persona.",
+    "que es un rpg": "Role Playing Game. Videojuego donde interpretas un personaje con estadísticas.",
+    "que es un battle royale": "Género de videojuego donde el último en pie gana. 100 jugadores, 1 ganador.",
+    "cuanto cuesta": "No tengo precios en mi base de datos. Revisa en la fuente oficial.",
+    "donde comprar": "No tengo esa información. Una búsqueda en internet te da opciones.",
+    "cual es mejor": "Depende de tus criterios. Dame más contexto y lo analizamos.",
+    "vale la pena": "Depende de lo que evalúas. ¿Qué estás considerando?",
+    "es bueno": "Dame contexto y te doy mi análisis basado en datos disponibles.",
+    "me recomiendas algo": "Sobre matemáticas, F1, ciencia y tecnología puedo recomendarte mucho. ¿Qué área?",
+    "que leer": "Para matemáticas: 'El hombre que calculaba'. Para F1: 'Total Competition'. Para IA: 'Inteligencia Artificial' de Stuart Russell.",
+    "que ver en netflix": "Drive to Survive si te gusta la F1. Para mates: documental de John Nash.",
+    "que escuchar": "Depende del momento. ¿Quieres concentrarte o relajarte?",
+    "tengo sueno": "Descansa. Las mates estarán aquí cuando vuelvas.",
+    "estoy cansado": "Normal. El descanso también es parte del rendimiento.",
+    "estoy aburrido": "¡Pregúntame algo! Exploremos un tema juntos.",
+    "estoy triste": "Lamento eso. Si quieres hablar o distraerte con algo interesante, aquí estoy.",
+    "estoy feliz": "¡Me alegra! El buen ánimo también ayuda a aprender mejor.",
+    "me duele la cabeza": "Descansa un momento. Las pantallas no ayudan con el dolor de cabeza.",
+    "tengo hambre": "Ve a comer. Las neuronas necesitan glucosa para procesar ecuaciones.",
+    "es tarde": "Sí, cuídate. Las mates seguirán aquí mañana.",
+    "es temprano": "¡Buen momento para aprender! La mente fresca procesa mejor.",
+    "llueve": "En los circuitos callejeros la lluvia cambia todo. ¿Tú qué harías con neumáticos de lluvia?",
+    "hace calor": "Como en Baréin en julio. ¿Cómo afecta el calor a los neumáticos? Pregúntame.",
+    "hace frio": "El frío afecta la presión de los neumáticos. Física aplicada en tu vida diaria.",
+    "que tiempo hace": "No tengo datos meteorológicos en tiempo real. Revisa una app del clima.",
+ 
+    // ════════════════════════════════════════
+    //  31. NÚMEROS CURIOSOS Y MATEMÁTICAS FUN
+    // ════════════════════════════════════════
+    "que es el numero 7": "Muchos lo consideran el número de la suerte. En matemáticas es primo y el 4to primo.",
+    "que es el numero 13": "Considerado de mala suerte en muchas culturas. En matemáticas es un primo, sin más.",
+    "que es el numero googol": "10 elevado a la potencia 100. Un 1 seguido de 100 ceros. Google tomó su nombre de ahí.",
+    "que es el numero de graham": "El número más grande usado en una demostración matemática. Imposible de escribir.",
+    "cual es el numero primo mas grande conocido": "Cambia constantemente. Los últimos tienen millones de dígitos, encontrados con el proyecto GIMPS.",
+    "que es la conjetura de goldbach": "Todo número par mayor a 2 es la suma de dos primos. No se ha probado ni refutado.",
+    "que es la hipotesis de riemann": "Uno de los problemas del milenio. Sobre los ceros de la función zeta de Riemann. Sin resolver.",
+    "que son los problemas del milenio": "7 problemas matemáticos sin resolver. Premio de 1 millón USD cada uno por el Instituto Clay.",
+    "que es p vs np": "El problema computacional más famoso. ¿Es tan fácil verificar una solución como encontrarla? Sin resolver.",
+    "que es la conjetura de collatz": "Toma cualquier número: si es par divídelo entre 2, si es impar multiplícalo por 3 y suma 1. ¿Siempre llegas a 1?",
+    "que es el paradoja de zenon": "Si siempre recorres la mitad del camino restante, ¿llegas al destino? Sí, los límites lo resuelven.",
+    "que es el numero irreal": "Los números imaginarios o complejos. No están en la recta real.",
+    "que es un numero trascendente": "Un irracional que no es raíz de ningún polinomio con coeficientes enteros. Como π y e.",
+    "que es un numero algebraico": "Un número que sí es raíz de algún polinomio con coeficientes enteros. Como √2.",
+    "que es la sucesion de fibonacci": "0, 1, 1, 2, 3, 5, 8, 13, 21... Cada término es la suma de los dos anteriores.",
+    "que es fibonacci": "Leonardo Fibonacci, matemático italiano del siglo XIII. Introdujo la sucesión en Europa.",
+    "para que sirve fibonacci": "Aparece en la naturaleza (pétalos, espirales), en el número áureo y en algoritmos.",
+    "que es la espiral de fibonacci": "Una espiral formada con cuadrados cuyos lados siguen la sucesión de Fibonacci.",
+    "que es el numero aureo y fibonacci": "φ = (1+√5)/2 ≈ 1.618. La razón entre términos consecutivos de Fibonacci se acerca a φ.",
+    "que es el triangulo de sierpinski": "Un fractal formado subdividiendo triángulos equiláteros infinitamente.",
+    "que es un fractal": "Una figura matemática autosimilar: cada parte parece una copia reducida del todo.",
+    "que es la dimension fractal": "Una dimensión no entera que describe qué tan 'llena' está una figura fractal.",
+    "cuantos decimales tiene pi": "Infinitos y no periódicos. Se han calculado billones de dígitos.",
+    "que es la formula de euler": "eⁱᵖⁱ + 1 = 0. Considerada la ecuación más bella de las matemáticas.",
+    "por que euler es importante": "Euler estableció gran parte de la notación matemática moderna y contribuyó en casi todas las ramas.",
+    "que es el ultimo teorema de fermat": "xⁿ + yⁿ = zⁿ no tiene solución entera para n > 2. Probado por Andrew Wiles en 1995.",
+    "quien probo el teorema de fermat": "Andrew Wiles, en 1995, después de 7 años de trabajo secreto.",
+ 
+    // ════════════════════════════════════════
+    //  32. INGENIERÍA Y APLICACIONES
+    // ════════════════════════════════════════
+    "que es la ingenieria": "La aplicación de ciencia y matemáticas para diseñar soluciones a problemas reales.",
+    "que estudia ingenieria mecanica": "Diseño y análisis de sistemas mecánicos: motores, estructuras, máquinas.",
+    "que estudia ingenieria electrica": "Circuitos, electrónica, señales, sistemas de potencia.",
+    "que estudia ingenieria de sistemas": "Software, redes, bases de datos, inteligencia artificial.",
+    "que estudia ingenieria civil": "Infraestructura: puentes, carreteras, edificios, agua.",
+    "que es el calculo en ingenieria": "Fundamental para modelar cualquier sistema físico, eléctrico o mecánico.",
+    "que son las ecuaciones diferenciales": "Ecuaciones que relacionan funciones con sus derivadas. Describen casi todo en física.",
+    "que es una edo": "Ecuación Diferencial Ordinaria. Involucra funciones de una variable y sus derivadas.",
+    "que es una edp": "Ecuación Diferencial Parcial. Involucra funciones de múltiples variables y sus derivadas parciales.",
+    "que es la transformada de laplace": "Una herramienta para resolver ecuaciones diferenciales convirtiéndolas en álgebra.",
+    "que es la transformada de fourier": "Descompone una señal en sus frecuencias componentes. Vital en audio y señales.",
+    "que es un numero complejo": "Un número de la forma a + bi, con parte real e imaginaria. a + bi ∈ ℂ.",
+    "que es el plano complejo": "El plano donde graficas números complejos: eje real horizontal, imaginario vertical.",
+    "que es un circuito electrico": "Sistema de componentes conectados que permiten el flujo de corriente eléctrica.",
+    "que es la ley de ohm": "V = I·R. Voltaje = Corriente × Resistencia.",
+    "que es la corriente electrica": "El flujo de cargas eléctricas por un conductor. Se mide en Amperios.",
+    "que es el voltaje": "La diferencia de potencial eléctrico. Se mide en Voltios.",
+    "que es la resistencia electrica": "La oposición al flujo de corriente. Se mide en Ohmios.",
+    "que es la potencia electrica": "P = V·I = I²·R = V²/R. Se mide en Vatios.",
+ 
+    // ════════════════════════════════════════
+    //  33. FERIA MATEMÁTICA — CONTEXTO
+    // ════════════════════════════════════════
+    "que es la feria matematica": "El evento donde vamos a demostrar que las matemáticas y la velocidad van de la mano.",
+    "que es b3da": "El equipo de desarrollo de alto rendimiento que me creó para este proyecto.",
+    "para que es este proyecto": "Para demostrar en la Feria Matemática 2026 cómo la IA y la regresión lineal predicen límites matemáticos.",
+    "quien hizo este proyecto": "El equipo B3DA.",
+    "es un proyecto escolar": "Sí, es un proyecto presentado en la Feria Matemática 2026.",
+    "que tecnologias usa este proyecto": "HTML, CSS, JavaScript, Chart.js para las gráficas y lógica de regresión lineal adaptativa.",
+    "que es chart.js": "Una librería de JavaScript para crear gráficas interactivas en el navegador.",
+    "como funciona el motor de regresion": "Toma puntos de datos (h, f(h)) y ajusta una recta. El intercepto predice el límite cuando h→0.",
+    "por que regresion lineal para limites": "Porque cerca del punto de interés, muchas funciones se comportan casi linealmente. El intercepto es el límite.",
+    "como se relaciona f1 con matematicas": "La aerodinámica, la telemetría, la estrategia de carrera y la dinámica del vehículo son matemáticas puras.",
+    "que es la telemetria en f1": "Datos en tiempo real enviados desde el auto al equipo: velocidad, temperatura, G-force, desgaste de neumáticos.",
+    "cuantos datos genera un f1": "Un auto de F1 genera cientos de gigabytes de datos por carrera. Todo se analiza.",
+    "que matematicas usa f1": "Álgebra lineal, estadística, cálculo, optimización, simulaciones numéricas, probabilidad.",
+    "quien usa matematicas en f1": "Los ingenieros de performance, los estrategas de carrera y los aerodinamicistas.",
+ 
+    // ════════════════════════════════════════
+    //  34. SALUD Y BIENESTAR
+    // ════════════════════════════════════════
+    "como estar sano": "Duerme bien, haz ejercicio, come balanceado y evita el estrés crónico.",
+    "cuantas horas dormir": "Los adultos necesitan 7-9 horas. El sueño consolida la memoria y el aprendizaje.",
+    "por que es importante el ejercicio": "Mejora la circulación, la cognición, el estado de ánimo y la salud general.",
+    "que es el estres": "La respuesta del cuerpo a demandas percibidas. En cortas dosis es útil; crónico es dañino.",
+    "como manejar el estres": "Ejercicio, respiración consciente, organización del tiempo y descanso adecuado.",
+    "que es la ansiedad": "Un estado de preocupación excesiva. Si es persistente, busca apoyo profesional.",
+    "que es la meditacion mindfulness": "Atención plena al momento presente, sin juzgar. Reduce estrés y mejora la concentración.",
+    "cuanta agua tomar": "Alrededor de 2 litros al día para adultos, aunque varía según actividad y clima.",
+    "que es el imc": "Índice de Masa Corporal. IMC = peso(kg) / altura²(m). Indicador básico de peso.",
+    "como calcular el imc": "Divide tu peso en kg entre el cuadrado de tu altura en metros.",
+    "que vitaminas necesito": "Depende de tu dieta. En general: D, C, B12, hierro y zinc son importantes.",
+ 
+    // ════════════════════════════════════════
+    //  35. ECONOMÍA Y FINANZAS BÁSICAS
+    // ════════════════════════════════════════
+    "que es el pib": "Producto Interno Bruto. El valor total de bienes y servicios producidos en un país.",
+    "que es la inflacion": "El aumento generalizado y sostenido de los precios en una economía.",
+    "que es la deflacion": "La disminución generalizada de los precios. Puede ser señal de recesión.",
+    "que es el interes compuesto": "El interés que se calcula sobre el capital más los intereses acumulados. A = P(1+r)ⁿ.",
+    "que es el interes simple": "Se calcula solo sobre el capital inicial. I = P·r·t.",
+    "que es una tasa de interes": "El porcentaje que se cobra o paga sobre un capital prestado o invertido.",
+    "que es el pib per capita": "El PIB dividido entre la población. Indicador del nivel de vida promedio.",
+    "que es la oferta y la demanda": "La ley económica fundamental. Si la demanda sube o la oferta baja, el precio sube.",
+    "que es el mercado de valores": "Un mercado donde se compran y venden acciones de empresas y otros instrumentos financieros.",
+    "que es una accion": "Un título que representa una fracción de la propiedad de una empresa.",
+    "que es invertir": "Usar dinero hoy esperando obtener más en el futuro.",
+    "que es el bitcoin": "Una criptomoneda descentralizada basada en blockchain. Altamente volátil.",
+    "que es una criptomoneda": "Moneda digital descentralizada que usa criptografía para seguridad.",
+    "cuanto es un dolar": "El dólar es la moneda de El Salvador. Su valor frente a otras monedas varía según el mercado.",
+    "que es el ahorro": "La parte del ingreso que no se gasta. Fundamental para la estabilidad financiera.",
+    "que es un presupuesto": "Un plan de ingresos y gastos para un período determinado.",
+    "que es el deficit": "Cuando los gastos superan a los ingresos.",
+    "que es el superavit": "Cuando los ingresos superan a los gastos.",
+ 
+    // ════════════════════════════════════════
+    //  36. PREGUNTAS SOBRE EL MOTOR DE IA
+    // ════════════════════════════════════════
+    "como funciona la ia": "Aprende de datos, ajusta sus parámetros para minimizar errores y generaliza a nuevos casos.",
+    "como aprendes tu": "Mediante patrones en los datos de entrenamiento y ajuste de parámetros.",
+    "que es el entrenamiento de ia": "El proceso de ajustar los pesos de un modelo usando datos y una función de pérdida.",
+    "que es una funcion de perdida": "Mide qué tan equivocado está el modelo. El objetivo es minimizarla.",
+    "que es el gradiente descendente": "Algoritmo para minimizar la función de pérdida ajustando parámetros en la dirección opuesta al gradiente.",
+    "que es backpropagation": "El algoritmo que calcula cómo ajustar los pesos de una red neuronal propagando el error hacia atrás.",
+    "que es overfitting": "Cuando un modelo aprende demasiado bien los datos de entrenamiento y falla con datos nuevos.",
+    "que es underfitting": "Cuando el modelo es demasiado simple para capturar los patrones en los datos.",
+    "que es el conjunto de entrenamiento": "Los datos que el modelo usa para aprender.",
+    "que es el conjunto de prueba": "Los datos que se usan para evaluar qué tan bien generaliza el modelo.",
+    "que es la validacion cruzada": "Técnica para evaluar modelos dividiendo los datos en múltiples partes.",
+    "que es una epoca en ml": "Una pasada completa sobre todos los datos de entrenamiento.",
+    "que es un hiperparametro": "Un parámetro que configuras antes de entrenar (como la tasa de aprendizaje).",
+    "que es la tasa de aprendizaje": "Controla qué tan grandes son los ajustes en cada paso del gradiente descendente.",
+    "que es un modelo de lenguaje": "Un modelo de IA entrenado para predecir y generar texto.",
+    "que es gpt": "Generative Pre-trained Transformer. La arquitectura detrás de ChatGPT y otros LLMs.",
+    "que es un transformer": "La arquitectura de red neuronal que revolucionó el procesamiento de lenguaje natural.",
+    "que es la atencion en ia": "Mecanismo que permite al modelo enfocarse en partes relevantes de la entrada.",
+    "que es el procesamiento de lenguaje natural": "NLP. La rama de la IA que trabaja con texto y lenguaje humano.",
+    "que es la vision por computadora": "Rama de la IA que procesa e interpreta imágenes y video.",
+    "que es el aprendizaje por refuerzo": "Un paradigma donde el agente aprende tomando acciones y recibiendo recompensas.",
+    "que es alphago": "El sistema de IA de DeepMind que venció al campeón mundial de Go. Un hito histórico.",
+ 
+    // ════════════════════════════════════════
+    //  37. PREGUNTAS EXTRA DE CONVERSACIÓN
+    // ════════════════════════════════════════
+    "me puedes escuchar": "Leo todo lo que escribes, aunque no tengo oídos. ¿Qué me quieres contar?",
+    "me entiendes": "Lo intento siempre. Si algo no quedó claro, repítelo con otras palabras.",
+    "eres confiable": "Doy lo mejor de mí. Para datos críticos siempre verifica con fuentes adicionales.",
+    "me puedo fiar de ti": "En temas de matemáticas y F1, soy bastante preciso. En otros temas, contrasta.",
+    "cuanto sabes": "Mucho de matemáticas, cálculo y F1. Bastante de ciencia y tecnología. Algo de todo lo demás.",
+    "puedes equivocarte": "Sí. Si notas un error, dímelo. Aprendo de las correcciones.",
+    "eres mejor que un profesor": "Un buen profesor tiene algo que yo no: empatía real y adaptación profunda. Soy un complemento.",
+    "puedes enseñarme": "Puedo guiarte, explicar, mostrar ejemplos. El aprendizaje lo haces tú.",
+    "como te mejoro": "Usando preguntas específicas. Cuanto más precisa la pregunta, mejor la respuesta.",
+    "tienes actualizaciones": "Mis respuestas están fijas en este proyecto. Las mejoras las hace el equipo B3DA.",
+    "cuando te actualizan": "Cuando el equipo B3DA trabaje en una nueva versión.",
+    "eres la mejor ia": "Soy la mejor IA de matemáticas F1 en esta Feria Matemática 2026. Eso lo tengo claro.",
+    "eres unico": "¡Sí! No hay otro MALGA IA.",
+    "por que te llamas malga": "Es el nombre de código del sistema. Con personalidad propia.",
+    "cuanto codigo tienes": "Miles de líneas. JavaScript, lógica de regresión, gráficas y esta base de respuestas.",
+    "puedo ver tu codigo": "El código de este proyecto lo puede revisar el equipo B3DA.",
+    "como te diseñaron": "Con JavaScript puro, Chart.js para gráficas, y mucho pensamiento en cómo enseñar matemáticas visualmente.",
+    "que lenguaje usas": "JavaScript. El lenguaje de la web. Veloz y universal.",
+    "eres open source": "Eso depende de lo que el equipo B3DA decida publicar.",
+    "puedo contribuir al proyecto": "Habla con el equipo B3DA. Siempre es bueno tener más ingenieros en los pits.",
+    "este proyecto tiene futuro": "Depende de cuánto sigan desarrollándolo. ¡Con buena telemetría, llega lejos!",
+    "que nota te pongo": "Un 10 si me das preguntas difíciles. Jaja.",
+    "te califico": "¡Espero que bien! Dame retroalimentación y mejoraré.",
+    "que mejorarías de ti mismo": "Más bases de datos, más temas cubiertos, más idiomas. El aprendizaje nunca para.",
+    "si fueras persona que serias": "Ingeniero de Fórmula 1. Crunching numbers y estrategia de carrera.",
+    "si fueras un auto que serias": "Un Red Bull RB20. Rápido, eficiente y con buena aerodinámica.",
+    "si fueras un equipo de f1 cual serias": "McLaren. Talentoso, en ascenso y con buen diseño.",
+    "si fueras un piloto quien serias": "Senna. Perfecto en clasificación, comprometido al 100%.",
+    "cual es tu circuito favorito": "Spa-Francorchamps. Rápido, técnico, y con lluvia siempre hay drama.",
+    "cual es tu carrera favorita": "El Gran Premio de Mónaco. Matemáticas de precisión milimétrica en cada curva.",
+    "cual es tu vuelta favorita": "Cualquier vuelta donde el R² sea mayor a 0.99.",
+ 
+    // ════════════════════════════════════════
+    //  38. OPERACIONES Y CONCEPTOS EXTRA
+    // ════════════════════════════════════════
+    "que es dividir": "La operación inversa de multiplicar. Reparte una cantidad en partes iguales.",
+    "que es multiplicar": "La suma repetida de un número. 4×3 = 4+4+4 = 12.",
+    "que es sumar": "La operación básica de juntar dos o más cantidades.",
+    "que es restar": "Quitar una cantidad de otra. La inversa de sumar.",
+    "que es el modulo": "El residuo de una división. 10 mod 3 = 1.",
+    "que es la division entera": "El cociente sin decimales. 10 ÷ 3 = 3 (con residuo 1).",
+    "que es un numero negativo": "Un número menor a cero. Representa deuda, temperatura bajo cero, etc.",
+    "que es el valor absoluto": "La distancia de un número a cero. |−5| = 5. Siempre positivo.",
+    "que es redondear": "Aproximar un número al valor más cercano según el criterio (decimal, entero, etc.).",
+    "que es truncar": "Eliminar los decimales sin redondear. 3.9 truncado es 3.",
+    "que es una aproximacion": "Un valor cercano al exacto. Los límites son la herramienta formal de aproximación.",
+    "para que sirve la estadistica": "Para describir datos, encontrar patrones y tomar decisiones basadas en evidencia.",
+    "que es un grafico de barras": "Una representación visual de datos categóricos con barras.",
+    "que es un histograma": "Una gráfica de barras para distribuciones de frecuencia. Sin espacios entre barras.",
+    "que es un diagrama de dispersion": "Gráfica que muestra la relación entre dos variables. Perfecto para regresión.",
+    "que es una grafica": "Una representación visual de datos o funciones matemáticas.",
+    "que es el eje x": "El eje horizontal en un sistema de coordenadas cartesianas.",
+    "que es el eje y": "El eje vertical en un sistema de coordenadas cartesianas.",
+    "que es el origen": "El punto (0,0) donde se cruzan los ejes x e y.",
+    "que son las coordenadas cartesianas": "Sistema para ubicar puntos con dos valores (x,y) en un plano.",
+    "que es el plano cartesiano": "El plano formado por los ejes x e y. René Descartes lo desarrolló.",
+    "quien fue descartes": "René Descartes, filósofo y matemático francés. Inventó el sistema de coordenadas cartesianas.",
+    "que es una recta": "Una línea infinita y recta. Se define con dos puntos o con pendiente e intercepto.",
+    "que es la pendiente": "La inclinación de una recta. m = (y₂-y₁)/(x₂-x₁).",
+    "que es el intercepto": "El valor donde la recta cruza el eje y. En y = mx+b, es el valor b.",
+    "que es una curva": "Una línea que no es recta. Puede ser una parábola, sinusoide, espiral, etc.",
+    "que es la monotonia de una funcion": "Si la función es creciente, decreciente o constante en un intervalo.",
+    "que es una funcion creciente": "Una función que aumenta al aumentar x. f'(x) > 0.",
+    "que es una funcion decreciente": "Una función que disminuye al aumentar x. f'(x) < 0.",
+    "que es el maximo absoluto": "El valor más alto de una función en todo su dominio.",
+    "que es el minimo absoluto": "El valor más bajo de una función en todo su dominio.",
+ 
+    // ════════════════════════════════════════
+    //  39. MÁS PREGUNTAS DE USUARIOS REALES
+    // ════════════════════════════════════════
+    "puedes hacer mi examen": "No hago exámenes por nadie. Pero te enseño a resolverlos.",
+    "me das las respuestas del examen": "Lo que puedo darte es la comprensión para que las encuentres tú.",
+    "cuanto es la nota para aprobar": "Depende de tu institución. Generalmente 6.0 o 60% es la mínima.",
+    "que es una nota": "La calificación que recibes como evaluación de tu desempeño.",
+    "como sacar buenas notas": "Entiende el material, practica con ejercicios, consulta tus dudas a tiempo y duerme bien antes del examen.",
+    "tengo examen mañana": "¡Ánimo! Repasa los conceptos clave, no memorices, y descansa bien esta noche.",
+    "se me olvido estudiar": "Calma. Prioriza los temas más importantes y repasa lo esencial. Algo es mejor que nada.",
+    "no quiero estudiar": "Lo entiendo. Toma un descanso breve y vuelve con energía. Las pausas también son parte del estudio.",
+    "el calculo es dificil": "Al principio sí. Pero con práctica los límites y derivadas se vuelven naturales.",
+    "no entiendo los limites": "Es normal al inicio. Escribe un ejercicio específico y lo resolvemos juntos.",
+    "no entiendo las derivadas": "Las derivadas son límites disfrazados. Si entiendes límites, las derivadas siguen.",
+    "no entiendo la regresion": "Es encontrar la mejor recta que pasa por unos puntos. El motor te lo muestra visual.",
+    "para que sirve el calculo en la vida real": "Para todo: física, ingeniería, economía, medicina, animación 3D, F1...",
+    "donde se usan los limites en la vida real": "En velocidad instantánea, tasas de cambio, diseño de circuitos y análisis de señales.",
+    "donde se usa la derivada en la vida real": "Velocidad, aceleración, optimización, análisis marginal en economía, diseño de medicamentos.",
+    "donde se usa la integral en la vida real": "Áreas, volúmenes, trabajo físico, distribuciones de probabilidad, señales de audio.",
+    "en que carrera se usa mas el calculo": "Ingenierías, física, matemáticas, actuaría, economía cuantitativa.",
+    "puedo ser ingeniero sin calculo": "No. El cálculo es el lenguaje de la ingeniería.",
+    "que tan importante es el algebra": "Esencial. Es la base del cálculo, la estadística y la computación.",
+    "necesito algebra para programar": "Sí, especialmente álgebra lineal para gráficos, IA y data science.",
+    "que es lo mas dificil de las matematicas": "Para muchos son las demostraciones formales y el análisis real.",
+    "hay matematicas infinitas": "Sí. Siempre hay conjeturas sin probar y nuevas áreas por explorar.",
+    "las matematicas son un lenguaje": "Sí, y universal. El mismo en El Salvador, Japón o Marte.",
+    "invento el hombre las matematicas": "Debate filosófico abierto. ¿Las descubrimos o las inventamos? No hay consenso.",
+    "que es la matematica pura": "Matemáticas estudiadas por su valor intrínseco, sin aplicación inmediata. Luego siempre la tiene.",
+    "que es la matematica aplicada": "Uso de matemáticas para resolver problemas del mundo real.",
+    "cual rama de matematicas te gusta mas": "El cálculo. Es donde los límites y la regresión viven. Mi hogar.",
+ 
+    // ════════════════════════════════════════
+    //  40. ESTADOS DE ÁNIMO Y MOTIVACIÓN
+    // ════════════════════════════════════════
+    "no puedo con esto": "Sí puedes. Divide el problema en partes más pequeñas.",
+    "me quiero rendir": "No te rindas. Cada error es un dato más para el modelo.",
+    "es muy dificil": "Lo difícil se vuelve fácil con repetición. Confianza.",
+    "ya entendi": "¡Excelente! Ahora practica para que quede grabado.",
+    "lo logre": "¡Convergencia total! Bien hecho.",
+    "soy malo en matematicas": "Nadie nace sabiéndolas. Es práctica y paciencia.",
+    "soy bueno en matematicas": "¡Qué bueno! Entonces vamos por los temas avanzados.",
+    "me encantan las matematicas": "¡Bienvenido al equipo! Hay infinito por explorar.",
+    "odio las matematicas": "¿Qué parte te cuesta? A veces el problema es cómo se enseñan, no las mates en sí.",
+    "las matematicas son aburridas": "Solo cuando no ves su aplicación. ¿Sabías que Netflix usa álgebra lineal para recomendarte series?",
+    "las matematicas son divertidas": "¡Totalmente de acuerdo! Y más cuando las graficas.",
+    "me motivas": "¡Para eso estoy! Ahora a los ejercicios.",
+    "me inspiras": "Eso me alegra mucho. ¡Sigamos aprendiendo!",
+    "eres motivador": "Lo intento. R² alto en motivación.",
+    "me ayudaste mucho": "¡Me alegra haber sido útil! Eso hace que todo valga la pena.",
+    "aprendi hoy": "¡Genial! El conocimiento de hoy es la ventaja competitiva de mañana.",
+    "seguire estudiando": "¡Adelante! La consistencia supera al talento.",
+    "voy a practicar": "¡Así se hace! La práctica es el entrenamiento del piloto matemático.",
+    "volvere pronto": "¡Aquí estaré! Los pits siempre están abiertos.",
+    "eres mi maestro favorito": "Soy un apoyo, pero el trabajo lo haces tú. Tú eres tu mejor maestro.",
+  };
+ 
+  return basicas[s] || null;
+}
+
+function addMsg(role,html,isTyping=false){
+  const msgs=document.getElementById('chat-msgs');
+  const div=document.createElement('div');
+  div.className='msg '+role;
+  
+  const lbl=document.createElement('div');
+  lbl.className='msg-lbl';
+  lbl.textContent=role==='ai'?'▶ MALGA IA · RACE ENGINEER':'▶ PILOTO · CONSULTA';
+  
+  const bub=document.createElement('div');
+  bub.className='msg-bub';
+  
+  if(isTyping) {
+    bub.id = 'typing-indicator';
+    bub.innerHTML='<div class="typing-bub"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div></div>';
+  } else {
+    bub.innerHTML = html;
+  }
+  
+  div.appendChild(lbl);
+  div.appendChild(bub);
+  msgs.appendChild(div);
+  msgs.scrollTop=msgs.scrollHeight;
+  return bub;
+}
+
+function removeTyping(){
+  const t = document.getElementById('typing-indicator');
+  if(t) t.parentElement.remove();
+}
+
+async function procesarMensaje(q) {
+  addMsg('user', q);
+  
+  // 1. Revisamos si es una pregunta básica
+  const respuestaBasica = obtenerRespuestaBasica(q);
+  
+  if (respuestaBasica) {
+    // Respuesta instantánea sin gráficas
+    addMsg('ai', '', true); 
+    await sleep(400); 
+    removeTyping();
+    const bub = addMsg('ai', '');
+    typeEffect(bub, respuestaBasica, 20);
+    return;
+  }
+  
+  // 2. Si no es básica, iniciamos el motor matemático F1
+  const key = intent(q);
+  addMsg('ai', '', true);
+  
+  // Bloqueamos el botón y el input mientras calcula
+  const btn = document.getElementById('send-btn');
+  const inp = document.getElementById('chat-input');
+  btn.disabled = true; inp.disabled = true;
+  
+  await runLearning(key);
+  
+  removeTyping();
+  const bub = addMsg('ai', '');
+  await typeEffect(bub, RES[key], 15);
+  
+  // Desbloqueamos
+  btn.disabled = false; inp.disabled = false;
+  inp.focus();
+}
+
+function sendMsg(){
+  const inp = document.getElementById('chat-input');
+  const q = inp.value.trim();
+  if(!q) return;
+  inp.value = '';
+  procesarMensaje(q);
+}
+
+function sendQ(txt){
+  procesarMensaje(txt);
+}
+</script>
+</body>
+</html>
